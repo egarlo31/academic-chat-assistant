@@ -3,6 +3,7 @@
 venv/
 .env.*
 !.env.example
+tutor_env_win/
 
 # Python
 __pycache__/
@@ -17,6 +18,5 @@ Thumbs.db
 
 # Entornos virtuales y datos
 tutor_env/
-data/
 __pycache__/
 *.pdf.vscode/

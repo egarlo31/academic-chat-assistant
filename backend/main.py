@@ -28,7 +28,7 @@ async def lifespan(app: FastAPI):
             logger.info("Cliente de Groq cerrado.")
 
 app = FastAPI(
-    title="Academic Chat Assistant",
+    title="Academic Chat Assistant  ",
     lifespan=lifespan
 )
 
