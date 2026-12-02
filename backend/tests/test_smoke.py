@@ -5,6 +5,7 @@ from typing import Any
 import pytest
 
 from app.application.chat_service import ChatService
+from app.config.settings import RAG_TOP_K
 from app.llm.providers.groq import GroqProvider
 from app.rag.retriever import PostgresRetriever, RetrievedChunk
 
@@ -36,7 +37,9 @@ async def test_chat_service_funciona_con_dobles(
     answer = await service.ask("¿Qué es un puntero?")
 
     assert answer == "respuesta simulada"
-    assert fake_retriever.calls == [{"query": "¿Qué es un puntero?", "limit": 3}]
+    assert fake_retriever.calls == [
+        {"query": "¿Qué es un puntero?", "limit": RAG_TOP_K}
+    ]
     system_message = fake_llm_provider.calls[0]["messages"][0]["content"]
     assert sample_chunks[0].text in system_message
 
