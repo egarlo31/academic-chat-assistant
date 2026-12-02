@@ -1,23 +1,45 @@
+from app.config.settings import RAG_TOP_K
 from app.llm.base import LLMProvider
-from app.rag.retriever import PostgresRetriever # Ajusta esta ruta según dónde esté tu archivo
+from app.rag.retriever import DocumentRetriever
+
 
 class ChatService:
     """Coordina el caso de uso de conversación académica inyectando contexto RAG."""
-    
-    def __init__(self, llm_provider: LLMProvider, retriever: PostgresRetriever = None) -> None:
+
+    def __init__(
+        self,
+        llm_provider: LLMProvider,
+        retriever: DocumentRetriever,
+    ) -> None:
+        """Inicializa el servicio con sus dependencias externas.
+
+        Args:
+            llm_provider: Proveedor encargado de generar la respuesta.
+            retriever: Implementación de ``DocumentRetriever`` usada para
+                recuperar el contexto documental.
+        """
         self._llm_provider = llm_provider
-        # Instanciamos el retriever automáticamente si no se pasa uno
-        self._retriever = retriever or PostgresRetriever()
+        self._retriever = retriever
 
     async def ask(self, message: str) -> str:
-        """Responde una pregunta académica inyectando vectores."""
-        
+        """Responde una consulta usando el contexto documental recuperado.
+
+        Args:
+            message: Pregunta del estudiante.
+
+        Returns:
+            Respuesta generada por el proveedor LLM.
+
+        El número máximo de fragmentos recuperados se controla mediante
+        ``RAG_TOP_K``.
+        """
+
         # 1. Extraer los fragmentos asíncronamente
-        chunks = await self._retriever.retrieve(query=message, limit=3)
-        
+        chunks = await self._retriever.retrieve(query=message, limit=RAG_TOP_K)
+
         # 2. Ensamblar los fragmentos usando el atributo 'text' de tu RetrievedChunk
         contexto_formateado = "\n\n---\n\n".join([chunk.text for chunk in chunks])
-        
+
         # 3. Construir el prompt estructurado
         messages = [
             {
@@ -36,5 +58,5 @@ class ChatService:
                 "content": message,
             },
         ]
-        
+
         return await self._llm_provider.generate(messages)
