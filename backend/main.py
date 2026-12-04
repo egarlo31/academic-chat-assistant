@@ -6,8 +6,11 @@ from app.application.chat_service import ChatService
 from app.llm.exceptions import LLMConfigurationError
 from app.llm.providers.groq import GroqProvider
 from app.routes.chat import router as chat_router
+from app.config.settings import SensitiveDataFilter, settings
 
 logging.basicConfig(level=logging.INFO)
+for handler in logging.getLogger().handlers:
+    handler.addFilter(SensitiveDataFilter(settings))
 logger = logging.getLogger(__name__)
 
 @asynccontextmanager

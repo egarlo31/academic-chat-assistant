@@ -1,7 +1,12 @@
 import hashlib
 import logging
 import os
+import sys
 from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
 from dotenv import load_dotenv
 from langchain_community.document_loaders import (
@@ -14,11 +19,8 @@ from langchain_postgres import PGVector
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sqlalchemy.engine import URL
 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
-
-# Cargar .env desde la raíz del proyecto
-load_dotenv()
+DEFAULT_DATA_DIR = BACKEND_DIR / "data"
 
 
 def build_connection_string() -> str:
@@ -41,19 +43,20 @@ def make_chunk_id(source: str, page: object, index: int, text: str) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def run_ingestion(data_dir: str = "./data") -> None:
+def run_ingestion(data_dir: str | Path = DEFAULT_DATA_DIR) -> None:
     collection_name = os.getenv("PG_VECTOR_COLLECTION", "tutor_c")
     ollama_url = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
     embedding_model = os.getenv("OLLAMA_EMBEDDING_MODEL", "nomic-embed-text")
     connection_string = build_connection_string()
+    target_dir = str(data_dir)
 
-    logger.info("1. Escaneando documentos PDF y HTML en %s ...", data_dir)
-    pdf_loader = DirectoryLoader(data_dir, glob="**/*.pdf", loader_cls=PyPDFLoader)
-    html_loader = DirectoryLoader(data_dir, glob="**/*.html", loader_cls=BSHTMLLoader)
+    logger.info("1. Escaneando documentos PDF y HTML en %s ...", target_dir)
+    pdf_loader = DirectoryLoader(target_dir, glob="**/*.pdf", loader_cls=PyPDFLoader)
+    html_loader = DirectoryLoader(target_dir, glob="**/*.html", loader_cls=BSHTMLLoader)
 
     documentos = pdf_loader.load() + html_loader.load()
     if not documentos:
-        logger.warning("No se encontraron documentos en %s.", data_dir)
+        logger.warning("No se encontraron documentos en %s.", target_dir)
         return
     logger.info("Total de páginas/documentos cargados: %d", len(documentos))
 
@@ -101,7 +104,6 @@ def run_ingestion(data_dir: str = "./data") -> None:
         batch_chunks = chunks[start:end]
         batch_ids = ids[start:end]
 
-        # Limpiar bytes nulos que a veces traen los PDFs y rompen PostgreSQL/Ollama
         for c in batch_chunks:
             c.page_content = c.page_content.replace("\x00", "")
 
@@ -111,5 +113,11 @@ def run_ingestion(data_dir: str = "./data") -> None:
     logger.info("Ingesta completada con éxito en la colección '%s'.", collection_name)
 
 
-if __name__ == "__main__":
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    load_dotenv(BACKEND_DIR / ".env")
     run_ingestion()
+
+
+if __name__ == "__main__":
+    main()
