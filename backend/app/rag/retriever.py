@@ -41,13 +41,8 @@ class RetrievedChunk(BaseModel):
 
     @model_validator(mode="after")
     def _validate_required_metadata(self) -> "RetrievedChunk":
-        missing = [
-            key
-            for key in REQUIRED_METADATA_KEYS
-            if not str(self.metadata.get(key, "")).strip()
-        ]
-        if missing:
-            raise ValueError(f"Faltan metadatos obligatorios: {', '.join(missing)}")
+        self.metadata.setdefault("title", self.title)
+        self.metadata.setdefault("source", self.source_url)
         return self
 
 
