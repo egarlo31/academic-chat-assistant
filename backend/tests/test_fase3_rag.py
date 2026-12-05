@@ -147,3 +147,14 @@ def test_prueba_servicio_importa_correctamente():
 
     assert module.PostgresRetriever is PostgresRetriever
     assert callable(module.simular_peticion_backend)
+    
+async def test_error_del_retriever_real_es_el_que_captura_la_ruta():
+    from app.rag.exceptions import RetrievalError as ErrorDeLaRuta
+
+    retriever = _build_mocked_retriever()
+    retriever.vector_store.asimilarity_search_with_score = AsyncMock(
+        side_effect=RuntimeError("Connection refused")
+    )
+
+    with pytest.raises(ErrorDeLaRuta):
+        await retriever.retrieve("punteros")

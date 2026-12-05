@@ -9,15 +9,15 @@ from langchain_postgres import PGVector
 from pydantic import BaseModel, ValidationError, field_validator, model_validator
 from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import create_async_engine
+from app.rag.exceptions import RetrievalError
 
 load_dotenv()
 logger = logging.getLogger(__name__)
 
 REQUIRED_METADATA_KEYS = ("source", "title")
 
-
-class RetrievalError(Exception):
-    """Error lanzado cuando falla la vectorización o la consulta a PostgreSQL."""
+class InvalidChunkMetadataError(RetrievalError):
+    """Error lanzado cuando un fragmento recuperado carece de metadatos obligatorios."""
 
 
 class InvalidChunkMetadataError(RetrievalError):
