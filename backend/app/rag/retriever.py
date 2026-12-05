@@ -62,9 +62,7 @@ class DocumentRetriever(ABC):
     ) -> List[RetrievedChunk]:
         pass
 
-    @abstractmethod
-    async def close(self) -> None:
-        pass
+    
 
 
 class PostgresRetriever(DocumentRetriever):
