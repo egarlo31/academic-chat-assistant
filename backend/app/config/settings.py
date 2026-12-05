@@ -4,8 +4,10 @@ from typing import Optional
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import URL
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = BACKEND_DIR
 
 
 class Settings(BaseSettings):
@@ -28,17 +30,26 @@ class Settings(BaseSettings):
     postgres_port: int = Field(default=5432, ge=1, le=65535)
     postgres_db: str = "rag_db"
     pg_vector_collection: str = "tutor_c"
+    rag_top_k: int = Field(default=3, gt=0)
 
     # Ollama Embeddings
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_embedding_model: str = "nomic-embed-text"
 
-    @field_validator("groq_model")
+    @field_validator(
+        "groq_model",
+        "postgres_user",
+        "postgres_host",
+        "postgres_db",
+        "pg_vector_collection",
+        "ollama_base_url",
+        "ollama_embedding_model",
+    )
     @classmethod
-    def _validate_groq_model(cls, value: str) -> str:
+    def _validate_non_empty(cls, value: str) -> str:
         cleaned = value.strip()
         if not cleaned:
-            raise ValueError("GROQ_MODEL no puede estar vacío.")
+            raise ValueError("El parámetro de configuración no puede estar vacío.")
         return cleaned
 
     def require_groq_api_key(self) -> str:
@@ -50,6 +61,17 @@ class Settings(BaseSettings):
         if not self.postgres_password or not self.postgres_password.get_secret_value().strip():
             raise ValueError("Falta configurar POSTGRES_PASSWORD en el archivo .env")
         return self.postgres_password.get_secret_value()
+
+    def build_db_url(self, driver: str) -> str:
+        password = self.require_postgres_password()
+        return URL.create(
+            drivername=driver,
+            username=self.postgres_user,
+            password=password,
+            host=self.postgres_host,
+            port=self.postgres_port,
+            database=self.postgres_db,
+        ).render_as_string(hide_password=False)
 
 
 class SensitiveDataFilter(logging.Filter):
@@ -83,6 +105,7 @@ class SensitiveDataFilter(logging.Filter):
 settings = Settings()
 
 
+# Exportaciones compatibles con la interfaz previa de main
 def get_groq_api_key() -> str:
     return settings.require_groq_api_key()
 
@@ -90,3 +113,27 @@ def get_groq_api_key() -> str:
 GROQ_MODEL = settings.groq_model
 GROQ_TIMEOUT_SECONDS = settings.groq_timeout_seconds
 GROQ_MAX_RETRIES = settings.groq_max_retries
+
+POSTGRES_HOST = settings.postgres_host
+POSTGRES_PORT = settings.postgres_port
+POSTGRES_DB = settings.postgres_db
+POSTGRES_USER = settings.postgres_user
+
+
+def build_db_url(driver: str) -> str:
+    return settings.build_db_url(driver)
+
+
+def get_database_url_sync() -> str:
+    return settings.build_db_url("postgresql+psycopg")
+
+
+def get_database_url_async() -> str:
+    return settings.build_db_url("postgresql+psycopg_async")
+
+
+PG_VECTOR_COLLECTION = settings.pg_vector_collection
+RAG_TOP_K = settings.rag_top_k
+
+OLLAMA_BASE_URL = settings.ollama_base_url
+OLLAMA_EMBEDDING_MODEL = settings.ollama_embedding_model
