@@ -733,14 +733,13 @@ xychart-beta
     title "Defectos por severidad"
     x-axis ["Critica", "Alta", "Media", "Baja"]
     y-axis "Cantidad" 0 --> 3
-    bar [0, 1, 1, 2]
+    bar [0, 1, 1, 0]
 ```
 
 ```mermaid
 pie showData
     title Defectos por estado
-    "Nuevo" : 2
-    "Resuelto" : 1
+    "Nuevo" : 1
     "Verificado" : 1
 ```
 
