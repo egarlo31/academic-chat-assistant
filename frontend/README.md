@@ -55,3 +55,13 @@ Los archivos finales se crean en `dist/`, una carpeta ignorada por Git.
 - Indicador de carga y manejo de errores
 - Persistencia local del historial
 - Copiado de respuestas al portapapeles
+- Enlaces sanitizados: solo `http`, `https`, `mailto`, anclas y rutas relativas
+- Fuentes consultadas bajo cada respuesta, cuando el backend las envía
+- Límite de 4000 caracteres, con contador a partir de 3200
+- Tiempo límite de 30 s por petición
+
+## Pruebas
+
+```sh
+npm run test:run
+```
