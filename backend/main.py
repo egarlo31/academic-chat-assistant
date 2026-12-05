@@ -7,8 +7,11 @@ from app.llm.exceptions import LLMConfigurationError
 from app.llm.providers.groq import GroqProvider
 from app.rag.retriever import PostgresRetriever
 from app.routes.chat import router as chat_router
+from app.config.settings import SensitiveDataFilter, settings
 
 logging.basicConfig(level=logging.INFO)
+for handler in logging.getLogger().handlers:
+    handler.addFilter(SensitiveDataFilter(settings))
 logger = logging.getLogger(__name__)
 
 @asynccontextmanager
@@ -43,7 +46,7 @@ async def lifespan(app: FastAPI):
                 logger.exception("Error al cerrar el retriever PostgreSQL.")
 
 app = FastAPI(
-    title="Academic Chat Assistant",
+    title="Academic Chat Assistant  ",
     lifespan=lifespan
 )
 

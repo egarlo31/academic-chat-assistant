@@ -4,6 +4,8 @@ from fastapi import APIRouter, HTTPException, Request, status
 from app.application.chat_service import ChatService
 from app.llm.exceptions import LLMProviderError, LLMRateLimitError, LLMTimeoutError
 from app.schemas.chat import ChatRequest, ChatResponse
+from fastapi import APIRouter, HTTPException, Request, status
+from app.rag.retriever import RetrievalError
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1", tags=["chat"])
@@ -15,7 +17,11 @@ async def chat(payload: ChatRequest, request: Request) -> ChatResponse:
     
     try:
         answer = await service.ask(payload.message)
-        return ChatResponse(answer=answer)
+    except RetrievalError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
         
     except LLMRateLimitError as exc:
         raise HTTPException(
