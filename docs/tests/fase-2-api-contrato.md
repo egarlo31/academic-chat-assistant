@@ -628,7 +628,6 @@ Se propone GitHub Issues para documentar, asignar, dar seguimiento y generar rep
 | **Fecha de Resolución** | Fecha de cierre |
 | **Observaciones** | Comentarios |
 
-### Ejemplo
 
 | Campo | Descripción |
 | --- | --- |
@@ -655,7 +654,7 @@ Se propone GitHub Issues para documentar, asignar, dar seguimiento y generar rep
 | ID | Relacionado | Descripción | Severidad | Prioridad | Estado |
 | --- | --- | --- | --- | --- | --- |
 | DEF-F2-001 | Regresión | Pruebas anteriores incompatibles con `AskResult`. | Media | Alta | Verificado |
-| DEF-F2-002 | CP-API-009 | `PostgresRetriever` devuelve `[]` al fallar; el 503 no ocurre con el sistema real. | Alta | Alta | Fase 4 |
+| DEF-F2-002 | CP-API-009 | `PostgresRetriever` devuelve `[]` al fallar; el 503 no ocurre con el sistema real. | Alta | Alta | Nuevo (Fase 4) |
 
 
 ### Gestión por Casos de Prueba
