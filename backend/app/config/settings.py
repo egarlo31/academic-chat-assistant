@@ -1,196 +1,92 @@
-import os
+import logging
 from pathlib import Path
-from dotenv import load_dotenv
-from sqlalchemy.engine import URL
+from typing import Optional
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=BACKEND_DIR / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
-# CARGA DE ENTORNO
+    # Groq LLM
+    groq_api_key: Optional[SecretStr] = None
+    groq_model: str = "openai/gpt-oss-120b"
+    groq_timeout_seconds: float = Field(default=30.0, gt=0)
+    groq_max_retries: int = Field(default=3, ge=0)
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-ENV_FILE = PROJECT_ROOT / ".env"
+    # PostgreSQL / PGVector
+    postgres_user: str = "postgres"
+    postgres_password: Optional[SecretStr] = None
+    postgres_host: str = "localhost"
+    postgres_port: int = Field(default=5432, ge=1, le=65535)
+    postgres_db: str = "rag_db"
+    pg_vector_collection: str = "tutor_c"
 
-load_dotenv(ENV_FILE)
+    # Ollama Embeddings
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    ollama_embedding_model: str = "nomic-embed-text"
 
+    @field_validator("groq_model")
+    @classmethod
+    def _validate_groq_model(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("GROQ_MODEL no puede estar vacío.")
+        return cleaned
 
+    def require_groq_api_key(self) -> str:
+        if not self.groq_api_key or not self.groq_api_key.get_secret_value().strip():
+            raise ValueError("Falta configurar GROQ_API_KEY en el archivo .env")
+        return self.groq_api_key.get_secret_value().strip()
 
-# UTILIDADES DE VALIDACIÓN
-
-def get_required_env(name: str) -> str:
-    value = os.getenv(name, "").strip()
-
-    if not value:
-        raise ValueError(
-            f"Falta configurar {name} en el archivo .env"
-        )
-
-    return value
-
-
-def get_int_env(name: str, default: str) -> int:
-    try:
-        return int(os.getenv(name, default))
-    except ValueError as exc:
-        raise RuntimeError(
-            f"{name} debe ser un número entero."
-        ) from exc
-
-
-def get_float_env(name: str, default: str) -> float:
-    try:
-        return float(os.getenv(name, default))
-    except ValueError as exc:
-        raise RuntimeError(
-            f"{name} debe ser un número."
-        ) from exc
+    def require_postgres_password(self) -> str:
+        if not self.postgres_password or not self.postgres_password.get_secret_value().strip():
+            raise ValueError("Falta configurar POSTGRES_PASSWORD en el archivo .env")
+        return self.postgres_password.get_secret_value()
 
 
+class SensitiveDataFilter(logging.Filter):
+    """Enmascara credenciales activas en registros y tracebacks de logging."""
 
-# GROQ
+    def __init__(self, cfg: Settings):
+        super().__init__()
+        self._cfg = cfg
+
+    def _redact(self, text: str) -> str:
+        for secret in (self._cfg.groq_api_key, self._cfg.postgres_password):
+            if secret:
+                raw = secret.get_secret_value()
+                if raw:
+                    text = text.replace(raw, "***")
+        return text
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.msg, str):
+            record.msg = self._redact(record.msg)
+        if record.args:
+            record.args = tuple(
+                self._redact(arg) if isinstance(arg, str) else arg
+                for arg in record.args
+            )
+        if record.exc_text:
+            record.exc_text = self._redact(record.exc_text)
+        return True
+
+
+settings = Settings()
+
 
 def get_groq_api_key() -> str:
-    return get_required_env("GROQ_API_KEY")
+    return settings.require_groq_api_key()
 
 
-GROQ_MODEL = os.getenv(
-    "GROQ_MODEL",
-    "openai/gpt-oss-120b",
-).strip()
-
-GROQ_TIMEOUT_SECONDS = get_float_env(
-    "GROQ_TIMEOUT_SECONDS",
-    "30",
-)
-
-GROQ_MAX_RETRIES = get_int_env(
-    "GROQ_MAX_RETRIES",
-    "3",
-)
-
-if not GROQ_MODEL:
-    raise RuntimeError("GROQ_MODEL no puede estar vacío.")
-
-if GROQ_TIMEOUT_SECONDS <= 0:
-    raise RuntimeError(
-        "GROQ_TIMEOUT_SECONDS debe ser mayor que cero."
-    )
-
-if GROQ_MAX_RETRIES < 0:
-    raise RuntimeError(
-        "GROQ_MAX_RETRIES no puede ser negativo."
-    )
-
-
-
-# POSTGRESQL
-
-POSTGRES_HOST = os.getenv(
-    "POSTGRES_HOST",
-    "localhost",
-).strip()
-
-POSTGRES_PORT = get_int_env(
-    "POSTGRES_PORT",
-    "5432",
-)
-
-POSTGRES_DB = os.getenv(
-    "POSTGRES_DB",
-    "rag_db",
-).strip()
-
-POSTGRES_USER = os.getenv(
-    "POSTGRES_USER",
-    "postgres",
-).strip()
-
-
-def build_db_url(driver: str) -> str:
-    """
-    Construye una URL de PostgreSQL utilizando las variables de entorno.
-
-    La contraseña se valida únicamente cuando se solicita construir la URL.
-    """
-
-    password = get_required_env("POSTGRES_PASSWORD")
-
-    if not POSTGRES_HOST:
-        raise ValueError("POSTGRES_HOST no puede estar vacío.")
-
-    if not POSTGRES_DB:
-        raise ValueError("POSTGRES_DB no puede estar vacío.")
-
-    if not POSTGRES_USER:
-        raise ValueError("POSTGRES_USER no puede estar vacío.")
-
-    if not 1 <= POSTGRES_PORT <= 65535:
-        raise ValueError(
-            "POSTGRES_PORT debe estar entre 1 y 65535."
-        )
-
-    url = URL.create(
-        drivername=driver,
-        username=POSTGRES_USER,
-        password=password,
-        host=POSTGRES_HOST,
-        port=POSTGRES_PORT,
-        database=POSTGRES_DB,
-    )
-
-    return url.render_as_string(hide_password=False)
-
-
-def get_database_url_sync() -> str:
-    return build_db_url("postgresql+psycopg")
-
-
-def get_database_url_async() -> str:
-    return build_db_url("postgresql+psycopg_async")
-
-
-
-# RAG / PGVECTOR
-
-PG_VECTOR_COLLECTION = os.getenv(
-    "PG_VECTOR_COLLECTION",
-    "tutor_c",
-).strip()
-
-RAG_TOP_K = get_int_env(
-    "RAG_TOP_K",
-    "3",
-)
-
-if not PG_VECTOR_COLLECTION:
-    raise RuntimeError(
-        "PG_VECTOR_COLLECTION no puede estar vacío."
-    )
-
-if RAG_TOP_K <= 0:
-    raise RuntimeError(
-        "RAG_TOP_K debe ser mayor que cero."
-    )
-
-
-
-# OLLAMA
-
-OLLAMA_BASE_URL = os.getenv(
-    "OLLAMA_BASE_URL",
-    "http://127.0.0.1:11434",
-).strip()
-
-OLLAMA_EMBEDDING_MODEL = os.getenv(
-    "OLLAMA_EMBEDDING_MODEL",
-    "nomic-embed-text",
-).strip()
-
-if not OLLAMA_BASE_URL:
-    raise RuntimeError(
-        "OLLAMA_BASE_URL no puede estar vacío."
-    )
-
-if not OLLAMA_EMBEDDING_MODEL:
-    raise RuntimeError(
-        "OLLAMA_EMBEDDING_MODEL no puede estar vacío."
-    )
+GROQ_MODEL = settings.groq_model
+GROQ_TIMEOUT_SECONDS = settings.groq_timeout_seconds
+GROQ_MAX_RETRIES = settings.groq_max_retries
