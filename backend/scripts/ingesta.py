@@ -1,121 +1,124 @@
-import hashlib
 import logging
-import os
 import sys
 from pathlib import Path
+from typing import Dict, List, Optional, Tuple
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from dotenv import load_dotenv
-from langchain_community.document_loaders import (
-    BSHTMLLoader,
-    DirectoryLoader,
-    PyPDFLoader,
-)
+from langchain_community.document_loaders import BSHTMLLoader, DirectoryLoader, PyPDFLoader
+from langchain_core.documents import Document
 from langchain_ollama import OllamaEmbeddings
 from langchain_postgres import PGVector
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from sqlalchemy.engine import URL
+
+from app.config.settings import (
+    OLLAMA_BASE_URL,
+    OLLAMA_EMBEDDING_MODEL,
+    PG_VECTOR_COLLECTION,
+    get_database_url_sync,
+)
 
 logger = logging.getLogger(__name__)
-DEFAULT_DATA_DIR = BACKEND_DIR / "data"
+DEFAULT_DATA_DIR = BACKEND_DIR.parent / "data"
 
 
-def build_connection_string() -> str:
-    password = os.getenv("POSTGRES_PASSWORD")
-    if not password:
-        raise ValueError("Falta la variable de entorno obligatoria POSTGRES_PASSWORD.")
+def load_documents(data_dir: Path) -> List[Document]:
+    if not data_dir.exists():
+        logger.warning("El directorio de datos no existe: %s", data_dir)
+        return []
 
-    return URL.create(
-        drivername="postgresql+psycopg",
-        username=os.getenv("POSTGRES_USER", "postgres"),
-        password=password,
-        host=os.getenv("POSTGRES_HOST", "localhost"),
-        port=int(os.getenv("POSTGRES_PORT", "5432")),
-        database=os.getenv("POSTGRES_DB", "rag_db"),
-    ).render_as_string(hide_password=False)
+    pdf_loader = DirectoryLoader(
+        str(data_dir),
+        glob="**/*.pdf",
+        loader_cls=PyPDFLoader,
+        show_progress=False,
+    )
+    html_loader = DirectoryLoader(
+        str(data_dir),
+        glob="**/*.html",
+        loader_cls=BSHTMLLoader,
+        loader_kwargs={"open_encoding": "utf-8"},
+        show_progress=False,
+    )
+    return pdf_loader.load() + html_loader.load()
 
 
-def make_chunk_id(source: str, page: object, index: int, text: str) -> str:
-    raw = f"{source}|{page}|{index}|{text}".encode("utf-8")
-    return hashlib.sha256(raw).hexdigest()
+def normalize_chunks_metadata(chunks: List[Document], target_dir: Path) -> List[Document]:
+    base_dir = target_dir.resolve()
+    contadores: Dict[Tuple[str, int], int] = {}
+
+    for chunk in chunks:
+        raw_source = str(chunk.metadata.get("source", "")).strip()
+        if raw_source:
+            try:
+                rel_source = Path(raw_source).resolve().relative_to(base_dir).as_posix()
+            except ValueError:
+                rel_source = Path(raw_source).name
+        else:
+            rel_source = "desconocido"
+
+        page = int(chunk.metadata.get("page", 0))
+        clave = (rel_source, page)
+        contadores[clave] = contadores.get(clave, 0) + 1
+
+        raw_title = str(chunk.metadata.get("title", "")).strip()
+        chunk.metadata["source"] = rel_source
+        chunk.metadata["title"] = raw_title or Path(rel_source).stem
+        chunk.metadata["chunk_id"] = f"{rel_source}:p{page}:c{contadores[clave]}"
+
+    return chunks
 
 
-def run_ingestion(data_dir: str | Path = DEFAULT_DATA_DIR) -> None:
-    collection_name = os.getenv("PG_VECTOR_COLLECTION", "tutor_c")
-    ollama_url = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
-    embedding_model = os.getenv("OLLAMA_EMBEDDING_MODEL", "nomic-embed-text")
-    connection_string = build_connection_string()
-    target_dir = str(data_dir)
+def run_ingestion(
+    data_dir: Optional[Path] = None,
+    collection_name: Optional[str] = None,
+) -> int:
+    target_dir = Path(data_dir) if data_dir is not None else DEFAULT_DATA_DIR
+    docs = load_documents(target_dir)
+    if not docs:
+        logger.info("No se encontraron documentos PDF o HTML en %s", target_dir)
+        return 0
 
-    logger.info("1. Escaneando documentos PDF y HTML en %s ...", target_dir)
-    pdf_loader = DirectoryLoader(target_dir, glob="**/*.pdf", loader_cls=PyPDFLoader)
-    html_loader = DirectoryLoader(target_dir, glob="**/*.html", loader_cls=BSHTMLLoader)
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=1000,
+        chunk_overlap=200,
+    )
+    chunks = splitter.split_documents(docs)
+    chunks = normalize_chunks_metadata(chunks, target_dir)
 
-    documentos = pdf_loader.load() + html_loader.load()
-    if not documentos:
-        logger.warning("No se encontraron documentos en %s.", target_dir)
-        return
-    logger.info("Total de páginas/documentos cargados: %d", len(documentos))
-
-    logger.info("2. Aplicando chunking recursivo (size=1000, overlap=200)...")
-    text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-    chunks = text_splitter.split_documents(documentos)
-
-    ids = []
-    for idx, chunk in enumerate(chunks):
-        raw_source = chunk.metadata.get("source", "desconocido")
-        rel_source = Path(raw_source).as_posix()
-        title = chunk.metadata.get("title") or Path(raw_source).stem.replace("_", " ")
-        page = chunk.metadata.get("page")
-
-        chunk_id = make_chunk_id(rel_source, page, idx, chunk.page_content)
-        ids.append(chunk_id)
-
-        chunk.metadata.update(
-            {
-                "chunk_id": chunk_id,
-                "title": title,
-                "source": rel_source,
-                "language": "c",
-                "review_status": "curated",
-            }
-        )
-
-    logger.info("Total de fragmentos generados: %d", len(chunks))
-
-    logger.info("3. Conectando a Ollama (%s) y PostgreSQL...", embedding_model)
-    embedder = OllamaEmbeddings(model=embedding_model, base_url=ollama_url)
+    embedder = OllamaEmbeddings(
+        model=OLLAMA_EMBEDDING_MODEL,
+        base_url=OLLAMA_BASE_URL,
+    )
     vector_store = PGVector(
         embeddings=embedder,
-        collection_name=collection_name,
-        connection=connection_string,
+        collection_name=collection_name or PG_VECTOR_COLLECTION,
+        connection=get_database_url_sync(),
         use_jsonb=True,
     )
 
-    logger.info("4. Insertando/actualizando fragmentos por lotes...")
-    batch_size = 100
-    total = len(chunks)
+    batch_size = 64
+    total_chunks = len(chunks)
+    for inicio in range(0, total_chunks, batch_size):
+        lote = chunks[inicio : inicio + batch_size]
+        vector_store.add_documents(lote)
+        logger.info(
+            "Progreso de ingesta: %d/%d fragmentos indexados.",
+            min(inicio + batch_size, total_chunks),
+            total_chunks,
+        )
 
-    for start in range(0, total, batch_size):
-        end = min(start + batch_size, total)
-        batch_chunks = chunks[start:end]
-        batch_ids = ids[start:end]
-
-        for c in batch_chunks:
-            c.page_content = c.page_content.replace("\x00", "")
-
-        vector_store.add_documents(documents=batch_chunks, ids=batch_ids)
-        logger.info("Progreso: %d / %d fragmentos guardados", end, total)
-
-    logger.info("Ingesta completada con éxito en la colección '%s'.", collection_name)
+    logger.info("Ingesta completada: %d fragmentos indexados.", total_chunks)
+    return total_chunks
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    load_dotenv(BACKEND_DIR / ".env")
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    )
     run_ingestion()
 
 

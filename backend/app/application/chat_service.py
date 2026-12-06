@@ -1,6 +1,16 @@
+from dataclasses import dataclass
+
 from app.config.settings import RAG_TOP_K
 from app.llm.base import LLMProvider
-from app.rag.retriever import DocumentRetriever
+from app.rag.retriever import DocumentRetriever, RetrievedChunk
+
+
+@dataclass(frozen=True)
+class AskResult:
+    """Resultado de una consulta: respuesta y fragmentos usados como contexto."""
+
+    answer: str
+    sources: list[RetrievedChunk]
 
 
 class ChatService:
@@ -21,14 +31,15 @@ class ChatService:
         self._llm_provider = llm_provider
         self._retriever = retriever
 
-    async def ask(self, message: str) -> str:
+    async def ask(self, message: str) -> AskResult:
         """Responde una consulta usando el contexto documental recuperado.
 
         Args:
             message: Pregunta del estudiante.
 
         Returns:
-            Respuesta generada por el proveedor LLM.
+            ``AskResult`` con la respuesta del proveedor LLM y los fragmentos
+            recuperados, en el mismo orden que entrega el retriever.
 
         El número máximo de fragmentos recuperados se controla mediante
         ``RAG_TOP_K``.
@@ -59,4 +70,5 @@ class ChatService:
             },
         ]
 
-        return await self._llm_provider.generate(messages)
+        answer = await self._llm_provider.generate(messages)
+        return AskResult(answer=answer, sources=chunks)

@@ -36,7 +36,7 @@ async def test_chat_service_funciona_con_dobles(
 
     answer = await service.ask("¿Qué es un puntero?")
 
-    assert answer == "respuesta simulada"
+    assert answer.answer == "respuesta simulada"
     assert fake_retriever.calls == [
         {"query": "¿Qué es un puntero?", "limit": RAG_TOP_K}
     ]

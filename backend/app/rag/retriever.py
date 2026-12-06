@@ -1,24 +1,19 @@
 import logging
-import os
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional
 
-from dotenv import load_dotenv
 from langchain_ollama import OllamaEmbeddings
 from langchain_postgres import PGVector
 from pydantic import BaseModel, ValidationError, field_validator, model_validator
 from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import create_async_engine
-from app.config.settings import settings
 
-load_dotenv()
+from app.config.settings import settings
+from app.rag.exceptions import RetrievalError
+
 logger = logging.getLogger(__name__)
 
 REQUIRED_METADATA_KEYS = ("source", "title")
-
-
-class RetrievalError(Exception):
-    """Error lanzado cuando falla la vectorización o la consulta a PostgreSQL."""
 
 
 class InvalidChunkMetadataError(RetrievalError):
@@ -70,29 +65,32 @@ class PostgresRetriever(DocumentRetriever):
         ollama_base_url: Optional[str] = None,
         embedding_model: Optional[str] = None,
     ):
-        if connection_string is None:
-          connection_string = URL.create(
-              drivername="postgresql+psycopg_async",
-              username=settings.postgres_user,
-              password=settings.require_postgres_password(),
-              host=settings.postgres_host,
-              port=settings.postgres_port,
-              database=settings.postgres_db,
-          ).render_as_string(hide_password=False)
+        db_url: str | URL
+        if connection_string:
+            db_url = connection_string
+        else:
+            db_url = URL.create(
+                drivername="postgresql+psycopg_async",
+                username=settings.postgres_user,
+                password=settings.require_postgres_password(),
+                host=settings.postgres_host,
+                port=settings.postgres_port,
+                database=settings.postgres_db,
+            )
 
         self.embedder = OllamaEmbeddings(
-          model=embedding_model or settings.ollama_embedding_model,
-          base_url=ollama_base_url or settings.ollama_base_url,
+            model=embedding_model or settings.ollama_embedding_model,
+            base_url=ollama_base_url or settings.ollama_base_url,
         )
         self.async_engine = create_async_engine(
-          connection_string,
-          connect_args={"connect_timeout": 5},
+            db_url,
+            connect_args={"connect_timeout": 5},
         )
         self.vector_store = PGVector(
-          embeddings=self.embedder,
-          collection_name=collection_name or settings.pg_vector_collection,
-          connection=self.async_engine,
-          use_jsonb=True,
+            embeddings=self.embedder,
+            collection_name=collection_name or settings.pg_vector_collection,
+            connection=self.async_engine,
+            use_jsonb=True,
         )
 
     async def retrieve(
@@ -133,7 +131,10 @@ class PostgresRetriever(DocumentRetriever):
                     metadata=metadata,
                 )
             except ValidationError as exc:
-                logger.error("Fragmento con metadatos inválidos en PostgreSQL: %s", str(metadata))
+                logger.error(
+                    "Fragmento con metadatos inválidos en PostgreSQL: %s",
+                    str(metadata),
+                )
                 raise InvalidChunkMetadataError(
                     "El fragmento recuperado no cumple con los metadatos obligatorios."
                 ) from exc
