@@ -1,23 +1,23 @@
 import logging
-import os
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional
 
-from dotenv import load_dotenv
 from langchain_ollama import OllamaEmbeddings
 from langchain_postgres import PGVector
 from pydantic import BaseModel, ValidationError, field_validator, model_validator
-from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import create_async_engine
+
+from app.config.settings import (
+    OLLAMA_BASE_URL,
+    OLLAMA_EMBEDDING_MODEL,
+    PG_VECTOR_COLLECTION,
+    get_database_url_async,
+)
 from app.rag.exceptions import RetrievalError
 
-load_dotenv()
 logger = logging.getLogger(__name__)
 
 REQUIRED_METADATA_KEYS = ("source", "title")
-
-class InvalidChunkMetadataError(RetrievalError):
-    """Error lanzado cuando un fragmento recuperado carece de metadatos obligatorios."""
 
 
 class InvalidChunkMetadataError(RetrievalError):
@@ -57,7 +57,8 @@ class DocumentRetriever(ABC):
     ) -> List[RetrievedChunk]:
         pass
 
-    
+    async def close(self) -> None:
+        return None
 
 
 class PostgresRetriever(DocumentRetriever):
@@ -68,27 +69,15 @@ class PostgresRetriever(DocumentRetriever):
         ollama_base_url: Optional[str] = None,
         embedding_model: Optional[str] = None,
     ):
-        if connection_string is None:
-            password = os.getenv("POSTGRES_PASSWORD")
-            if not password:
-                raise ValueError("Falta configurar POSTGRES_PASSWORD en .env")
-            connection_string = URL.create(
-                drivername="postgresql+psycopg_async",
-                username=os.getenv("POSTGRES_USER", "postgres"),
-                password=password,
-                host=os.getenv("POSTGRES_HOST", "localhost"),
-                port=int(os.getenv("POSTGRES_PORT", "5432")),
-                database=os.getenv("POSTGRES_DB", "rag_db"),
-            ).render_as_string(hide_password=False)
-
+        db_url = connection_string or get_database_url_async()
         self.embedder = OllamaEmbeddings(
-            model=embedding_model or os.getenv("OLLAMA_EMBEDDING_MODEL", "nomic-embed-text"),
-            base_url=ollama_base_url or os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
+            model=embedding_model or OLLAMA_EMBEDDING_MODEL,
+            base_url=ollama_base_url or OLLAMA_BASE_URL,
         )
-        self.async_engine = create_async_engine(connection_string)
+        self.async_engine = create_async_engine(db_url)
         self.vector_store = PGVector(
             embeddings=self.embedder,
-            collection_name=collection_name or os.getenv("PG_VECTOR_COLLECTION", "tutor_c"),
+            collection_name=collection_name or PG_VECTOR_COLLECTION,
             connection=self.async_engine,
             use_jsonb=True,
         )
@@ -131,7 +120,10 @@ class PostgresRetriever(DocumentRetriever):
                     metadata=metadata,
                 )
             except ValidationError as exc:
-                logger.error("Fragmento con metadatos inválidos en PostgreSQL: %s", str(metadata))
+                logger.error(
+                    "Fragmento con metadatos inválidos en PostgreSQL: %s",
+                    str(metadata),
+                )
                 raise InvalidChunkMetadataError(
                     "El fragmento recuperado no cumple con los metadatos obligatorios."
                 ) from exc
