@@ -1,196 +1,140 @@
-import os
+import logging
 from pathlib import Path
-from dotenv import load_dotenv
+from typing import Optional
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = BACKEND_DIR
 
 
-# CARGA DE ENTORNO
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=BACKEND_DIR / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-ENV_FILE = PROJECT_ROOT / ".env"
+    # Groq LLM
+    groq_api_key: Optional[SecretStr] = None
+    groq_model: str = "openai/gpt-oss-120b"
+    groq_timeout_seconds: float = Field(default=30.0, gt=0)
+    groq_max_retries: int = Field(default=3, ge=0)
 
-load_dotenv(ENV_FILE)
+    # PostgreSQL / PGVector
+    postgres_user: str = "postgres"
+    postgres_password: Optional[SecretStr] = None
+    postgres_host: str = "localhost"
+    postgres_port: int = Field(default=5432, ge=1, le=65535)
+    postgres_db: str = "rag_db"
+    pg_vector_collection: str = "tutor_c"
+    rag_top_k: int = Field(default=3, gt=0)
+
+    # Ollama Embeddings
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    ollama_embedding_model: str = "nomic-embed-text"
+
+    @field_validator(
+        "groq_model",
+        "postgres_user",
+        "postgres_host",
+        "postgres_db",
+        "pg_vector_collection",
+        "ollama_base_url",
+        "ollama_embedding_model",
+    )
+    @classmethod
+    def _validate_non_empty(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("El parámetro de configuración no puede estar vacío.")
+        return cleaned
+
+    def require_groq_api_key(self) -> str:
+        if not self.groq_api_key or not self.groq_api_key.get_secret_value().strip():
+            raise ValueError("Falta configurar GROQ_API_KEY en el archivo .env")
+        return self.groq_api_key.get_secret_value().strip()
+
+    def require_postgres_password(self) -> str:
+        if not self.postgres_password or not self.postgres_password.get_secret_value().strip():
+            raise ValueError("Falta configurar POSTGRES_PASSWORD en el archivo .env")
+        return self.postgres_password.get_secret_value()
+
+    def build_db_url(self, driver: str) -> str:
+        password = self.require_postgres_password()
+        return URL.create(
+            drivername=driver,
+            username=self.postgres_user,
+            password=password,
+            host=self.postgres_host,
+            port=self.postgres_port,
+            database=self.postgres_db,
+        ).render_as_string(hide_password=False)
 
 
+class RedactingFormatter(logging.Formatter):
+    """Enmascara secretos activos en el mensaje formateado, argumentos y tracebacks."""
 
-# UTILIDADES DE VALIDACIÓN
+    def __init__(self, base: Optional[logging.Formatter], secrets: list[str]):
+        super().__init__()
+        self.base = base or logging.Formatter("%(levelname)s:%(name)s:%(message)s")
+        self.secrets = [s for s in secrets if s]
 
-def get_required_env(name: str) -> str:
-    value = os.getenv(name, "").strip()
-
-    if not value:
-        raise ValueError(
-            f"Falta configurar {name} en el archivo .env"
-        )
-
-    return value
-
-
-def get_int_env(name: str, default: str) -> int:
-    try:
-        return int(os.getenv(name, default))
-    except ValueError as exc:
-        raise RuntimeError(
-            f"{name} debe ser un número entero."
-        ) from exc
+    def format(self, record: logging.LogRecord) -> str:
+        text = self.base.format(record)
+        for secret in self.secrets:
+            text = text.replace(secret, "***")
+        return text
 
 
-def get_float_env(name: str, default: str) -> float:
-    try:
-        return float(os.getenv(name, default))
-    except ValueError as exc:
-        raise RuntimeError(
-            f"{name} debe ser un número."
-        ) from exc
+def install_log_redaction(cfg: Settings) -> None:
+    secrets = [
+        secret.get_secret_value()
+        for secret in (cfg.groq_api_key, cfg.postgres_password)
+        if secret and secret.get_secret_value()
+    ]
+    for logger_name in ("", "uvicorn", "uvicorn.error", "uvicorn.access"):
+        target_logger = logging.getLogger(logger_name)
+        for handler in target_logger.handlers:
+            if isinstance(handler.formatter, RedactingFormatter):
+                handler.formatter.secrets = secrets
+            else:
+                handler.setFormatter(RedactingFormatter(handler.formatter, secrets))
 
 
+settings = Settings()
 
-# GROQ
 
 def get_groq_api_key() -> str:
-    return get_required_env("GROQ_API_KEY")
+    return settings.require_groq_api_key()
 
 
-GROQ_MODEL = os.getenv(
-    "GROQ_MODEL",
-    "openai/gpt-oss-120b",
-).strip()
+GROQ_MODEL = settings.groq_model
+GROQ_TIMEOUT_SECONDS = settings.groq_timeout_seconds
+GROQ_MAX_RETRIES = settings.groq_max_retries
 
-GROQ_TIMEOUT_SECONDS = get_float_env(
-    "GROQ_TIMEOUT_SECONDS",
-    "30",
-)
-
-GROQ_MAX_RETRIES = get_int_env(
-    "GROQ_MAX_RETRIES",
-    "3",
-)
-
-if not GROQ_MODEL:
-    raise RuntimeError("GROQ_MODEL no puede estar vacío.")
-
-if GROQ_TIMEOUT_SECONDS <= 0:
-    raise RuntimeError(
-        "GROQ_TIMEOUT_SECONDS debe ser mayor que cero."
-    )
-
-if GROQ_MAX_RETRIES < 0:
-    raise RuntimeError(
-        "GROQ_MAX_RETRIES no puede ser negativo."
-    )
-
-
-
-# POSTGRESQL
-
-POSTGRES_HOST = os.getenv(
-    "POSTGRES_HOST",
-    "localhost",
-).strip()
-
-POSTGRES_PORT = get_int_env(
-    "POSTGRES_PORT",
-    "5432",
-)
-
-POSTGRES_DB = os.getenv(
-    "POSTGRES_DB",
-    "rag_db",
-).strip()
-
-POSTGRES_USER = os.getenv(
-    "POSTGRES_USER",
-    "postgres",
-).strip()
+POSTGRES_HOST = settings.postgres_host
+POSTGRES_PORT = settings.postgres_port
+POSTGRES_DB = settings.postgres_db
+POSTGRES_USER = settings.postgres_user
 
 
 def build_db_url(driver: str) -> str:
-    """
-    Construye una URL de PostgreSQL utilizando las variables de entorno.
-
-    La contraseña se valida únicamente cuando se solicita construir la URL.
-    """
-
-    password = get_required_env("POSTGRES_PASSWORD")
-
-    if not POSTGRES_HOST:
-        raise ValueError("POSTGRES_HOST no puede estar vacío.")
-
-    if not POSTGRES_DB:
-        raise ValueError("POSTGRES_DB no puede estar vacío.")
-
-    if not POSTGRES_USER:
-        raise ValueError("POSTGRES_USER no puede estar vacío.")
-
-    if not 1 <= POSTGRES_PORT <= 65535:
-        raise ValueError(
-            "POSTGRES_PORT debe estar entre 1 y 65535."
-        )
-
-    url = URL.create(
-        drivername=driver,
-        username=POSTGRES_USER,
-        password=password,
-        host=POSTGRES_HOST,
-        port=POSTGRES_PORT,
-        database=POSTGRES_DB,
-    )
-
-    return url.render_as_string(hide_password=False)
+    return settings.build_db_url(driver)
 
 
 def get_database_url_sync() -> str:
-    return build_db_url("postgresql+psycopg")
+    return settings.build_db_url("postgresql+psycopg")
 
 
 def get_database_url_async() -> str:
-    return build_db_url("postgresql+psycopg_async")
+    return settings.build_db_url("postgresql+psycopg_async")
 
 
+PG_VECTOR_COLLECTION = settings.pg_vector_collection
+RAG_TOP_K = settings.rag_top_k
 
-# RAG / PGVECTOR
-
-PG_VECTOR_COLLECTION = os.getenv(
-    "PG_VECTOR_COLLECTION",
-    "tutor_c",
-).strip()
-
-RAG_TOP_K = get_int_env(
-    "RAG_TOP_K",
-    "3",
-)
-
-if not PG_VECTOR_COLLECTION:
-    raise RuntimeError(
-        "PG_VECTOR_COLLECTION no puede estar vacío."
-    )
-
-if RAG_TOP_K <= 0:
-    raise RuntimeError(
-        "RAG_TOP_K debe ser mayor que cero."
-    )
-
-
-
-# OLLAMA
-
-OLLAMA_BASE_URL = os.getenv(
-    "OLLAMA_BASE_URL",
-    "http://127.0.0.1:11434",
-).strip()
-
-OLLAMA_EMBEDDING_MODEL = os.getenv(
-    "OLLAMA_EMBEDDING_MODEL",
-    "nomic-embed-text",
-).strip()
-
-if not OLLAMA_BASE_URL:
-    raise RuntimeError(
-        "OLLAMA_BASE_URL no puede estar vacío."
-    )
-
-if not OLLAMA_EMBEDDING_MODEL:
-    raise RuntimeError(
-        "OLLAMA_EMBEDDING_MODEL no puede estar vacío."
-    )
+OLLAMA_BASE_URL = settings.ollama_base_url
+OLLAMA_EMBEDDING_MODEL = settings.ollama_embedding_model

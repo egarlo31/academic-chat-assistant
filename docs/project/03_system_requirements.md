@@ -29,8 +29,6 @@ The query may include:
 The system shall support programming-related interactions for:
 
 - C;
-- C++;
-- Python.
 
 The system is not required to support additional programming languages in the MVP.
 

@@ -14,11 +14,11 @@ async def test_chat_service_usa_el_retriever_inyectado(
 ) -> None:
     service = chat_service.ChatService(fake_llm_provider, fake_retriever)
 
-    answer = await service.ask("¿Qué es un puntero?")
+    answer = await service.ask("¿Qué es un puntero en C?")
 
-    assert answer == "respuesta simulada"
+    assert answer.answer == "respuesta simulada"
     assert fake_retriever.calls == [
-        {"query": "¿Qué es un puntero?", "limit": chat_service.RAG_TOP_K}
+        {"query": "¿Qué es un puntero en C?", "limit": chat_service.RAG_TOP_K}
     ]
 
 
