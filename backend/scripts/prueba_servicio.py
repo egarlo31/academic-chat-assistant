@@ -1,27 +1,33 @@
 import asyncio
-from retriever import PostgresRetriever
+import sys
+from pathlib import Path
 
-async def simular_peticion_backend():
-    print("Iniciando conexión con el Retriever de PostgreSQL...\n")
-    motor = PostgresRetriever()
-    
-    consulta = "¿Cuáles son los tipos de datos básicos en C?"
-    print(f"Pregunta simulada del alumno: '{consulta}'\n")
-    
-    # El ChatService ejecuta tu método asíncrono
-    chunks = await motor.retrieve(consulta, limit=3)
-    
-    if not chunks:
-        print("No se encontraron resultados (Lista vacía devuelta correctamente).")
-        return
-        
-    print(f"Éxito: Se retornaron {len(chunks)} objetos validados por el contrato Pydantic.\n")
-    
-    for i, chunk in enumerate(chunks, 1):
-        print(f"--- Chunk {i} (Score: {chunk.score}) ---")
-        print(f"ID Único: {chunk.chunk_id}")
-        print(f"Fuente:   {chunk.title} | {chunk.source_url}")
-        print(f"Texto:    {chunk.text[:150]}...\n")
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from app.rag.retriever import PostgresRetriever
+
+
+async def verificar_recuperacion() -> None:
+    retriever = PostgresRetriever()
+    try:
+        resultados = await retriever.retrieve("¿Qué es un puntero en C?", limit=3)
+        print(f"Fragmentos recuperados: {len(resultados)}")
+        for idx, chunk in enumerate(resultados, start=1):
+            print(
+                f"[{idx}] score={chunk.score} | title={chunk.title} | source={chunk.source_url}"
+            )
+    finally:
+        await retriever.close()
+
+
+def main() -> None:
+    if sys.platform == "win32":
+        asyncio.run(verificar_recuperacion(), loop_factory=asyncio.SelectorEventLoop)
+    else:
+        asyncio.run(verificar_recuperacion())
+
 
 if __name__ == "__main__":
-    asyncio.run(simular_peticion_backend())
+    main()

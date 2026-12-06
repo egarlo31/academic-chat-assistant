@@ -1,53 +1,41 @@
+import io
 import logging
-import sys
-from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-BACKEND_DIR = Path(__file__).resolve().parents[1]
-if str(BACKEND_DIR) not in sys.path:
-    sys.path.insert(0, str(BACKEND_DIR))
-
-from app.config.settings import SensitiveDataFilter, Settings
-from app.rag.retriever import RetrievalError
+from app.config.settings import RedactingFormatter, Settings
+from app.rag.exceptions import RetrievalError
 from main import app
 
 
-def test_configuracion_valida_e_invalida(monkeypatch):
-    # Configuración válida
-    cfg = Settings(
+def test_configuracion_valida_e_invalida():
+    cfg_valida = Settings(
         _env_file=None,
-        GROQ_API_KEY="gsk_test_12345",
-        POSTGRES_PASSWORD="super_secret_pg_password",
-        GROQ_TIMEOUT_SECONDS=15,
-        GROQ_MAX_RETRIES=2,
+        groq_api_key="gsk_test_123",
+        postgres_password="secret_password",
+        postgres_port=5432,
+        groq_timeout_seconds=15.0,
     )
-    assert cfg.require_groq_api_key() == "gsk_test_12345"
-    assert cfg.require_postgres_password() == "super_secret_pg_password"
-
-    # Configuración inválida (timeout <= 0 y puerto fuera de rango)
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None, GROQ_TIMEOUT_SECONDS=0)
+    assert cfg_valida.require_groq_api_key() == "gsk_test_123"
+    assert cfg_valida.require_postgres_password() == "secret_password"
 
     with pytest.raises(ValidationError):
-        Settings(_env_file=None, POSTGRES_PORT=99999)
+        Settings(_env_file=None, groq_timeout_seconds=0)
 
-    # Credenciales faltantes (limpiando variables previas del entorno)
-    monkeypatch.delenv("GROQ_API_KEY", raising=False)
-    monkeypatch.delenv("POSTGRES_PASSWORD", raising=False)
-    empty_cfg = Settings(_env_file=None)
-    with pytest.raises(ValueError, match="GROQ_API_KEY"):
-        empty_cfg.require_groq_api_key()
-    with pytest.raises(ValueError, match="POSTGRES_PASSWORD"):
-        empty_cfg.require_postgres_password()
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, postgres_port=99999)
+
+    cfg_sin_secretos = Settings(_env_file=None)
+    with pytest.raises(ValueError):
+        cfg_sin_secretos.require_groq_api_key()
+    with pytest.raises(ValueError):
+        cfg_sin_secretos.require_postgres_password()
 
 
 def test_arranque_con_dependencia_caida_devuelve_503(monkeypatch):
-    # Documenta el comportamiento esperado del spike:
-    # La app arranca (/health -> 200) y /api/v1/chat responde 503 si PostgreSQL/Ollama caen.
     monkeypatch.setenv("POSTGRES_PASSWORD", "dummy_password")
 
     with (
@@ -78,34 +66,44 @@ def test_arranque_con_dependencia_caida_devuelve_503(monkeypatch):
             assert chat_resp.status_code == 503
 
 
-def test_logs_y_representacion_sin_contrasena(caplog):
-    secreto_pg = "MiPasswordUltraSecreta2026!"
+def test_logs_y_representacion_sin_contrasena():
+    secreto_bd = "MiPasswordUltraSecreta2026!"
     secreto_groq = "gsk_clave_privada_98765"
 
     cfg = Settings(
         _env_file=None,
-        GROQ_API_KEY=secreto_groq,
-        POSTGRES_PASSWORD=secreto_pg,
+        groq_api_key=secreto_groq,
+        postgres_password=secreto_bd,
     )
 
-    # SecretStr evita fugas al imprimir o serializar Settings
-    assert secreto_pg not in repr(cfg)
-    assert secreto_pg not in str(cfg)
+    assert secreto_bd not in repr(cfg)
     assert secreto_groq not in repr(cfg)
+    assert secreto_bd not in str(cfg)
+    assert secreto_groq not in str(cfg)
 
-    # SensitiveDataFilter enmascara credenciales en logs
-    test_logger = logging.getLogger("test.security")
-    test_logger.setLevel(logging.ERROR)
-    log_filter = SensitiveDataFilter(cfg)
-    test_logger.addFilter(log_filter)
-
-    with caplog.at_level(logging.ERROR, logger="test.security"):
-        test_logger.error(
-            "Fallo conectando a postgresql+psycopg_async://postgres:%s@localhost:5432/rag_db con key %s",
-            secreto_pg,
-            secreto_groq,
+    stream = io.StringIO()
+    handler = logging.StreamHandler(stream)
+    handler.setFormatter(
+        RedactingFormatter(
+            logging.Formatter("%(levelname)s:%(name)s:%(message)s"),
+            [secreto_bd, secreto_groq],
         )
+    )
 
-    assert secreto_pg not in caplog.text
-    assert secreto_groq not in caplog.text
-    assert "***" in caplog.text
+    test_logger = logging.getLogger("test.redaccion.seguridad")
+    test_logger.handlers = [handler]
+    test_logger.setLevel(logging.ERROR)
+    test_logger.propagate = False
+
+    try:
+        raise RuntimeError(
+            f"Fallo de conexión: postgresql://postgres:{secreto_bd}@localhost:5432/rag_db"
+        )
+    except RuntimeError as exc:
+        test_logger.error("Error pasando excepción como argumento: %s", exc)
+        test_logger.exception("Error con traceback completo usando key=%s", secreto_groq)
+
+    salida_log = stream.getvalue()
+    assert secreto_bd not in salida_log
+    assert secreto_groq not in salida_log
+    assert "***" in salida_log

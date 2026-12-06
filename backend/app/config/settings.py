@@ -74,38 +74,39 @@ class Settings(BaseSettings):
         ).render_as_string(hide_password=False)
 
 
-class SensitiveDataFilter(logging.Filter):
-    """Enmascara credenciales activas en registros y tracebacks de logging."""
+class RedactingFormatter(logging.Formatter):
+    """Enmascara secretos activos en el mensaje formateado, argumentos y tracebacks."""
 
-    def __init__(self, cfg: Settings):
+    def __init__(self, base: Optional[logging.Formatter], secrets: list[str]):
         super().__init__()
-        self._cfg = cfg
+        self.base = base or logging.Formatter("%(levelname)s:%(name)s:%(message)s")
+        self.secrets = [s for s in secrets if s]
 
-    def _redact(self, text: str) -> str:
-        for secret in (self._cfg.groq_api_key, self._cfg.postgres_password):
-            if secret:
-                raw = secret.get_secret_value()
-                if raw:
-                    text = text.replace(raw, "***")
+    def format(self, record: logging.LogRecord) -> str:
+        text = self.base.format(record)
+        for secret in self.secrets:
+            text = text.replace(secret, "***")
         return text
 
-    def filter(self, record: logging.LogRecord) -> bool:
-        if isinstance(record.msg, str):
-            record.msg = self._redact(record.msg)
-        if record.args:
-            record.args = tuple(
-                self._redact(arg) if isinstance(arg, str) else arg
-                for arg in record.args
-            )
-        if record.exc_text:
-            record.exc_text = self._redact(record.exc_text)
-        return True
+
+def install_log_redaction(cfg: Settings) -> None:
+    secrets = [
+        secret.get_secret_value()
+        for secret in (cfg.groq_api_key, cfg.postgres_password)
+        if secret and secret.get_secret_value()
+    ]
+    for logger_name in ("", "uvicorn", "uvicorn.error", "uvicorn.access"):
+        target_logger = logging.getLogger(logger_name)
+        for handler in target_logger.handlers:
+            if isinstance(handler.formatter, RedactingFormatter):
+                handler.formatter.secrets = secrets
+            else:
+                handler.setFormatter(RedactingFormatter(handler.formatter, secrets))
 
 
 settings = Settings()
 
 
-# Exportaciones compatibles con la interfaz previa de main
 def get_groq_api_key() -> str:
     return settings.require_groq_api_key()
 
