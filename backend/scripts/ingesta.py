@@ -92,15 +92,26 @@ def run_ingestion(
         model=OLLAMA_EMBEDDING_MODEL,
         base_url=OLLAMA_BASE_URL,
     )
-    PGVector.from_documents(
-        documents=chunks,
-        embedding=embedder,
+    vector_store = PGVector(
+        embeddings=embedder,
         collection_name=collection_name or PG_VECTOR_COLLECTION,
         connection=get_database_url_sync(),
         use_jsonb=True,
     )
-    logger.info("Ingesta completada: %d fragmentos indexados.", len(chunks))
-    return len(chunks)
+
+    batch_size = 64
+    total_chunks = len(chunks)
+    for inicio in range(0, total_chunks, batch_size):
+        lote = chunks[inicio : inicio + batch_size]
+        vector_store.add_documents(lote)
+        logger.info(
+            "Progreso de ingesta: %d/%d fragmentos indexados.",
+            min(inicio + batch_size, total_chunks),
+            total_chunks,
+        )
+
+    logger.info("Ingesta completada: %d fragmentos indexados.", total_chunks)
+    return total_chunks
 
 
 def main() -> None:
