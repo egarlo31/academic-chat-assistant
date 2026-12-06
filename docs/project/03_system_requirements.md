@@ -591,14 +591,13 @@ Configuration may include:
 
 ### DATA-06 Technical Documentation
 
-The project shall maintain a curated collection of technical documentation relevant to C, C++, and Python.
+The project shall maintain a curated collection of technical documentation relevant to C.
 
 The collection may include:
 
 - language references;
 - standard library references;
 - compiler documentation;
-- interpreter documentation;
 - language-standard compatibility information;
 - relevant technical explanations.
 
@@ -618,7 +617,7 @@ Metadata may include:
 - source URL;
 - programming language;
 - applicable language standard;
-- compiler or interpreter implementation;
+- compiler implementation;
 - applicable version or version range;
 - document fragment identifier;
 - document review status.
@@ -710,7 +709,7 @@ The MVP shall be considered functionally complete when:
 
 1. A user can submit a programming-related question through the frontend.
 2. The backend successfully receives and validates the request.
-3. The system can process questions related to C, C++, and Python.
+3. The system can process questions related to C.
 4. The system can ingest a selected collection of reviewed technical documentation.
 5. The documentation processing workflow can generate and store a searchable index.
 6. The RAG component can retrieve relevant documentation for predefined evaluation queries.
@@ -785,3 +784,16 @@ The requirements are prioritized as follows.
 Capabilities such as persistent conversation storage, additional LLM providers, advanced retrieval strategies, expanded documentation coverage, advanced visualization, or additional evaluation tooling may be added if they do not interfere with MVP completion.
 
 Features explicitly excluded from the project scope shall not be considered mandatory for the MVP.
+
+## 8. Implementation & Verification Mapping (Backend RAG & Configuration)
+
+The following table links the backend RAG, configuration, and resilience modules implemented across Phases 3 and 4 to the requirements defined above:
+
+| Requirement IDs | Implemented Component | Technical Specification & Verification |
+| :--- | :--- | :--- |
+| **FR-02, FR-04** | `backend/app/routes/chat.py`, `backend/app/schemas/chat.py` | Validates C programming queries (`1..4000` chars) via Pydantic v2 schemas and returns structured responses (`200 OK` / `422 Unprocessable Entity`). |
+| **FR-11, NFR-08** | `backend/app/routes/chat.py`, `backend/app/rag/exceptions.py`, `backend/app/rag/retriever.py` | Maps `RetrievalError` (database or Ollama unavailability) to HTTP `503 Service Unavailable` with `connect_timeout=5` on PostgreSQL connections (`docs/tests/fase-4-config.md`). |
+| **FR-14, FR-16, DATA-06** | `backend/scripts/ingesta.py` | Loads `.pdf` and `.html` files from root `data/`, splits text with `RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)`, normalizes relative `source` paths, generates deterministic `chunk_id` (`<source>:p<page>:c<idx>`), and indexes embeddings in batches (`batch_size=64`) using Ollama `nomic-embed-text`. |
+| **FR-17, FR-20, NFR-12, NFR-13, DATA-07, DATA-08** | `backend/app/rag/retriever.py` (`DocumentRetriever`, `PostgresRetriever`, `RetrievedChunk`) | Queries `PostgreSQL 18 + pgvector` (`tutor_c` collection, `use_jsonb=True`), computes cosine similarity `score = round(1.0 - distance, 4)`, filters by `min_score` and `filters`, enforces mandatory non-empty `source` and `title` metadata (`InvalidChunkMetadataError`), and sorts results descending (`docs/tests/fase-3-rag.md`). |
+| **NFR-01, NFR-02, NFR-04** | `backend/main.py`, `requirements.txt` | Separates `routes`, `schemas`, `application`, `rag`, `llm`, and `config` layers; manages startup and resource cleanup (`close()`) via FastAPI `lifespan`. |
+| **NFR-10, DATA-05** | `backend/app/config/settings.py` (`Settings`, `RedactingFormatter`) | Validates environment variables at startup using `pydantic-settings` and `SecretStr`; redacts `GROQ_API_KEY` and `POSTGRES_PASSWORD` as `***` across log messages, exception arguments, and tracebacks (`docs/tests/fase-4-config.md`). |
