@@ -785,9 +785,74 @@ Capabilities such as persistent conversation storage, additional LLM providers, 
 
 Features explicitly excluded from the project scope shall not be considered mandatory for the MVP.
 
-## 8. Implementation & Verification Mapping (Backend RAG & Configuration)
+```mermaid
+pie showData
+    title Specification Breakdown by Category (49 Total Requirements)
+    "Must Have (FR + NFR)" : 29
+    "Should Have (FR + NFR)" : 5
+    "Data Requirements (DATA-01..09)" : 9
+    "Additional NFRs (Quality & Scope)" : 6
+```
 
-The following table links the backend RAG, configuration, and resilience modules implemented across Phases 3 and 4 to the requirements defined above:
+## 8. Execution & Verification Environment Specifications
+
+All backend ingestion pipelines, database spikes, and automated test suites (`docs/tests/fase-3-rag.md`, `docs/tests/fase-4-config.md`) were executed and verified in the following local environment:
+
+| Layer / Component | Version / Configuration | Execution Notes & OS Considerations |
+| :--- | :--- | :--- |
+| **Operating System** | Microsoft Windows 11 (`win32`, x86_64) | Executed via PowerShell (`tutor_env_win` virtual environment). |
+| **Python Runtime** | Python 3.13.15 | Requires `asyncio.SelectorEventLoop` on `win32` (`loop_factory=asyncio.SelectorEventLoop`) because `psycopg_async` does not support Windows' default `ProactorEventLoop`. |
+| **Web Framework & Validation** | FastAPI + Pydantic v2 + `pydantic-settings` | `Settings` validates `.env` at startup and wraps secrets in `SecretStr`. |
+| **Vector Database** | PostgreSQL 18 + `pgvector` (`langchain-postgres`) | Hosted locally on `127.0.0.1:5432` (`rag_db`, collection `tutor_c`, `use_jsonb=True`, `connect_timeout=5`). |
+| **Local Embedding Engine** | Ollama (`127.0.0.1:11434`) — `nomic-embed-text` | Generates 768-dimensional vectors locally; ingestion runs in batches (`batch_size=64`) to prevent worker subprocess exhaustion on Windows. |
+| **Cloud LLM Provider** | Groq Cloud API — `openai/gpt-oss-120b` | Accessed asynchronously via `AsyncGroq` (`timeout=30.0s`, `max_retries=3`). |
+| **Backend Test Runner** | `pytest 9.2.0` + `pytest-asyncio 1.5.0` + `anyio 4.16.0` | 36 automated tests executed (`36 passed` in ~8.2 s on Windows). |
+| **Frontend Test Runner** | Node.js + `vitest` (`npm run test:run`) | Executed on Windows x64 (`frontend/`). |
+
+## 9. Request & Fault-Tolerance Sequence Diagram
+
+The following sequence illustrates end-to-end query processing (`POST /api/v1/chat`), enforcing input validation (`FR-04`), context separation (`FR-23`), source traceability (`FR-20`), and graceful HTTP `503` degradation (`FR-11`, `NFR-08`) when PostgreSQL or Ollama is unreachable:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Student
+    participant API as "FastAPI Route (/api/v1/chat)"
+    participant Svc as "ChatService"
+    participant Ret as "PostgresRetriever"
+    participant OL as "Ollama (nomic-embed-text)"
+    participant DB as "PostgreSQL 18 + pgvector"
+    participant LLM as "GroqProvider (GPT-OSS-120B)"
+
+    Student->>API: POST /api/v1/chat {message, history}
+    API->>API: Validate Pydantic schema (1..4000 chars)
+    alt Invalid payload
+        API-->>Student: 422 Unprocessable Entity
+    end
+
+    API->>Svc: generate_response(query, history)
+    Svc->>Ret: retrieve(query, limit=RAG_TOP_K)
+    Ret->>OL: POST /api/embed (query)
+    Ret->>DB: Cosine similarity search (connect_timeout=5)
+
+    alt PostgreSQL or Ollama unavailable
+        DB-->>Ret: Connection refused / Timeout
+        Ret-->>API: Raise RetrievalError (app.rag.exceptions)
+        API-->>Student: 503 Service Unavailable
+    else Invalid chunk metadata in DB
+        Ret-->>API: Raise InvalidChunkMetadataError
+        API-->>Student: 503 Service Unavailable
+    end
+
+    DB-->>Ret: Top-k documents + cosine distances
+    Ret-->>Svc: Sorted RetrievedChunk[] (score desc, relative source)
+    Svc->>LLM: generate(system_prompt, user_query, chunks)
+    LLM-->>Svc: Grounded educational explanation
+    Svc-->>API: ChatResponse (answer + traceable sources)
+    API-->>Student: 200 OK (JSON response)
+```
+
+## 10. Implementation & Verification Mapping
 
 | Requirement IDs | Implemented Component | Technical Specification & Verification |
 | :--- | :--- | :--- |
