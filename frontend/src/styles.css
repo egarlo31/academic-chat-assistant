@@ -304,6 +304,27 @@ h1 {
   text-decoration: underline;
 }
 
+.message-sources {
+  margin-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  padding-top: 10px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.message-sources p {
+  margin: 0 0 6px;
+}
+
+.message-sources ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.message-sources a {
+  color: var(--cyan);
+}
+
 .message-actions {
   margin-top: 8px;
 }
@@ -433,6 +454,12 @@ h1 {
   font-size: 0.9rem;
 }
 
+.char-counter {
+  margin-left: auto;
+  color: var(--gold);
+  font-size: 0.85rem;
+}
+
 .composer button {
   border: none;
   border-radius: 12px;
@@ -470,4 +497,14 @@ h1 {
   .composer button {
     width: 100%;
   }
+}
+
+/* Evita que una tabla ancha desborde la burbuja en pantallas estrechas. */
+.bubble-wrap,
+.bubble {
+  min-width: 0;
+}
+
+.message-row.assistant .bubble-wrap {
+  flex: 0 1 auto;
 }
