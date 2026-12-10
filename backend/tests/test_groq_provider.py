@@ -9,8 +9,10 @@ from unittest.mock import AsyncMock
 
 import httpx
 import pytest
+from pydantic import SecretStr
 from groq import APIConnectionError, APIStatusError, APITimeoutError, RateLimitError
 
+from app.config.settings import settings
 from app.llm.exceptions import (
     LLMConfigurationError,
     LLMProviderError,
@@ -36,7 +38,7 @@ def cliente(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
         chat=SimpleNamespace(completions=SimpleNamespace(create=AsyncMock())),
         close=AsyncMock(),
     )
-    monkeypatch.setenv("GROQ_API_KEY", "clave-de-prueba")
+    monkeypatch.setattr(settings, "groq_api_key", SecretStr("clave-de-prueba"))
     monkeypatch.setattr(groq_module, "AsyncGroq", lambda **kwargs: falso)
     return falso
 
@@ -136,7 +138,7 @@ async def test_close_cierra_el_cliente_una_vez(proveedor, cliente) -> None:
 
 # CP-LLM-011
 def test_sin_api_key_falla_la_configuracion(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.setattr(settings, "groq_api_key", None)
 
     with pytest.raises(LLMConfigurationError):
         groq_module.GroqProvider()
