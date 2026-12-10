@@ -591,14 +591,13 @@ Configuration may include:
 
 ### DATA-06 Technical Documentation
 
-The project shall maintain a curated collection of technical documentation relevant to C, C++, and Python.
+The project shall maintain a curated collection of technical documentation relevant to C.
 
 The collection may include:
 
 - language references;
 - standard library references;
 - compiler documentation;
-- interpreter documentation;
 - language-standard compatibility information;
 - relevant technical explanations.
 
@@ -618,7 +617,7 @@ Metadata may include:
 - source URL;
 - programming language;
 - applicable language standard;
-- compiler or interpreter implementation;
+- compiler implementation;
 - applicable version or version range;
 - document fragment identifier;
 - document review status.
@@ -710,7 +709,7 @@ The MVP shall be considered functionally complete when:
 
 1. A user can submit a programming-related question through the frontend.
 2. The backend successfully receives and validates the request.
-3. The system can process questions related to C, C++, and Python.
+3. The system can process questions related to C.
 4. The system can ingest a selected collection of reviewed technical documentation.
 5. The documentation processing workflow can generate and store a searchable index.
 6. The RAG component can retrieve relevant documentation for predefined evaluation queries.
@@ -785,3 +784,81 @@ The requirements are prioritized as follows.
 Capabilities such as persistent conversation storage, additional LLM providers, advanced retrieval strategies, expanded documentation coverage, advanced visualization, or additional evaluation tooling may be added if they do not interfere with MVP completion.
 
 Features explicitly excluded from the project scope shall not be considered mandatory for the MVP.
+
+```mermaid
+pie showData
+    title Specification Breakdown by Category (49 Total Requirements)
+    "Must Have (FR + NFR)" : 29
+    "Should Have (FR + NFR)" : 5
+    "Data Requirements (DATA-01..09)" : 9
+    "Additional NFRs (Quality & Scope)" : 6
+```
+
+## 8. Execution & Verification Environment Specifications
+
+All backend ingestion pipelines, database spikes, and automated test suites (`docs/tests/fase-3-rag.md`, `docs/tests/fase-4-config.md`) were executed and verified in the following local environment:
+
+| Layer / Component | Version / Configuration | Execution Notes & OS Considerations |
+| :--- | :--- | :--- |
+| **Operating System** | Microsoft Windows 11 (`win32`, x86_64) | Executed via PowerShell (`tutor_env_win` virtual environment). |
+| **Python Runtime** | Python 3.13.15 | Requires `asyncio.SelectorEventLoop` on `win32` (`loop_factory=asyncio.SelectorEventLoop`) because `psycopg_async` does not support Windows' default `ProactorEventLoop`. |
+| **Web Framework & Validation** | FastAPI + Pydantic v2 + `pydantic-settings` | `Settings` validates `.env` at startup and wraps secrets in `SecretStr`. |
+| **Vector Database** | PostgreSQL 18 + `pgvector` (`langchain-postgres`) | Hosted locally on `127.0.0.1:5432` (`rag_db`, collection `tutor_c`, `use_jsonb=True`, `connect_timeout=5`). |
+| **Local Embedding Engine** | Ollama (`127.0.0.1:11434`) — `nomic-embed-text` | Generates 768-dimensional vectors locally; ingestion runs in batches (`batch_size=64`) to prevent worker subprocess exhaustion on Windows. |
+| **Cloud LLM Provider** | Groq Cloud API — `openai/gpt-oss-120b` | Accessed asynchronously via `AsyncGroq` (`timeout=30.0s`, `max_retries=3`). |
+| **Backend Test Runner** | `pytest 9.2.0` + `pytest-asyncio 1.5.0` + `anyio 4.16.0` | 36 automated tests executed (`36 passed` in ~8.2 s on Windows). |
+| **Frontend Test Runner** | Node.js + `vitest` (`npm run test:run`) | Executed on Windows x64 (`frontend/`). |
+
+## 9. Request & Fault-Tolerance Sequence Diagram
+
+The following sequence illustrates end-to-end query processing (`POST /api/v1/chat`), enforcing input validation (`FR-04`), context separation (`FR-23`), source traceability (`FR-20`), and graceful HTTP `503` degradation (`FR-11`, `NFR-08`) when PostgreSQL or Ollama is unreachable:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Student
+    participant API as "FastAPI Route (/api/v1/chat)"
+    participant Svc as "ChatService"
+    participant Ret as "PostgresRetriever"
+    participant OL as "Ollama (nomic-embed-text)"
+    participant DB as "PostgreSQL 18 + pgvector"
+    participant LLM as "GroqProvider (GPT-OSS-120B)"
+
+    Student->>API: POST /api/v1/chat {message, history}
+    API->>API: Validate Pydantic schema (1..4000 chars)
+    alt Invalid payload
+        API-->>Student: 422 Unprocessable Entity
+    end
+
+    API->>Svc: generate_response(query, history)
+    Svc->>Ret: retrieve(query, limit=RAG_TOP_K)
+    Ret->>OL: POST /api/embed (query)
+    Ret->>DB: Cosine similarity search (connect_timeout=5)
+
+    alt PostgreSQL or Ollama unavailable
+        DB-->>Ret: Connection refused / Timeout
+        Ret-->>API: Raise RetrievalError (app.rag.exceptions)
+        API-->>Student: 503 Service Unavailable
+    else Invalid chunk metadata in DB
+        Ret-->>API: Raise InvalidChunkMetadataError
+        API-->>Student: 503 Service Unavailable
+    end
+
+    DB-->>Ret: Top-k documents + cosine distances
+    Ret-->>Svc: Sorted RetrievedChunk[] (score desc, relative source)
+    Svc->>LLM: generate(system_prompt, user_query, chunks)
+    LLM-->>Svc: Grounded educational explanation
+    Svc-->>API: ChatResponse (answer + traceable sources)
+    API-->>Student: 200 OK (JSON response)
+```
+
+## 10. Implementation & Verification Mapping
+
+| Requirement IDs | Implemented Component | Technical Specification & Verification |
+| :--- | :--- | :--- |
+| **FR-02, FR-04** | `backend/app/routes/chat.py`, `backend/app/schemas/chat.py` | Validates C programming queries (`1..4000` chars) via Pydantic v2 schemas and returns structured responses (`200 OK` / `422 Unprocessable Entity`). |
+| **FR-11, NFR-08** | `backend/app/routes/chat.py`, `backend/app/rag/exceptions.py`, `backend/app/rag/retriever.py` | Maps `RetrievalError` (database or Ollama unavailability) to HTTP `503 Service Unavailable` with `connect_timeout=5` on PostgreSQL connections (`docs/tests/fase-4-config.md`). |
+| **FR-14, FR-16, DATA-06** | `backend/scripts/ingesta.py` | Loads `.pdf` and `.html` files from root `data/`, splits text with `RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)`, normalizes relative `source` paths, generates deterministic `chunk_id` (`<source>:p<page>:c<idx>`), and indexes embeddings in batches (`batch_size=64`) using Ollama `nomic-embed-text`. |
+| **FR-17, FR-20, NFR-12, NFR-13, DATA-07, DATA-08** | `backend/app/rag/retriever.py` (`DocumentRetriever`, `PostgresRetriever`, `RetrievedChunk`) | Queries `PostgreSQL 18 + pgvector` (`tutor_c` collection, `use_jsonb=True`), computes cosine similarity `score = round(1.0 - distance, 4)`, filters by `min_score` and `filters`, enforces mandatory non-empty `source` and `title` metadata (`InvalidChunkMetadataError`), and sorts results descending (`docs/tests/fase-3-rag.md`). |
+| **NFR-01, NFR-02, NFR-04** | `backend/main.py`, `requirements.txt` | Separates `routes`, `schemas`, `application`, `rag`, `llm`, and `config` layers; manages startup and resource cleanup (`close()`) via FastAPI `lifespan`. |
+| **NFR-10, DATA-05** | `backend/app/config/settings.py` (`Settings`, `RedactingFormatter`) | Validates environment variables at startup using `pydantic-settings` and `SecretStr`; redacts `GROQ_API_KEY` and `POSTGRES_PASSWORD` as `***` across log messages, exception arguments, and tracebacks (`docs/tests/fase-4-config.md`). |
