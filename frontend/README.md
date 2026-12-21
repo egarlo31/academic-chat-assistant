@@ -4,28 +4,34 @@ Interfaz web en React y Vite para el asistente académico especializado en lengu
 
 ## Requisitos
 
-- Node.js 18 o superior
-- npm
-- Backend disponible en `http://localhost:8000`
+- **Node.js 22** recomendado (`.nvmrc`); mínimo declarado: 18.
+- npm (incluido con Node).
+- Backend disponible en `http://localhost:8000`.
 
 ## Instalación
 
-Desde la raíz del proyecto:
+Desde `frontend/`:
 
 ```sh
-cd frontend
-npm install
+npm ci        # instalación reproducible desde package-lock.json
 ```
 
 ## Desarrollo local
 
-Con el backend activo en el puerto `8000`, ejecuta:
+Con el backend activo en el puerto `8000`:
 
 ```sh
 npm run dev
 ```
 
-Abre `http://localhost:5173/`. Vite redirige `/api` y `/health` al backend automáticamente.
+Abre `http://127.0.0.1:5173/`. Vite redirige `/api` y `/health` al backend.
+
+Por defecto el servidor de desarrollo escucha solo en loopback. Para exponerlo
+deliberadamente a la red local (no recomendado en redes no confiables):
+
+```sh
+VITE_DEV_HOST=0.0.0.0 npm run dev
+```
 
 ## Configuración opcional
 
@@ -39,13 +45,18 @@ Si se deja vacío, se usa el proxy local definido en `vite.config.js`.
 
 ## Compilación
 
-Para generar una compilación de producción:
-
 ```sh
 npm run build
 ```
 
 Los archivos finales se crean en `dist/`, una carpeta ignorada por Git.
+
+## Pruebas y calidad
+
+```sh
+npm run test:run   # Vitest (52 pruebas)
+npm run lint       # ESLint
+```
 
 ## Características
 
@@ -59,9 +70,3 @@ Los archivos finales se crean en `dist/`, una carpeta ignorada por Git.
 - Fuentes consultadas bajo cada respuesta, cuando el backend las envía
 - Límite de 4000 caracteres, con contador a partir de 3200
 - Tiempo límite de 30 s por petición
-
-## Pruebas
-
-```sh
-npm run test:run
-```

@@ -1,0 +1,33 @@
+{
+  "experiment_id": "B",
+  "name": "RAG original sobre corpus reconstruido",
+  "description": "Reproducción de la configuración original (nomic-embed-text, 1000/200, top-k 3, dense retrieval) sobre el corpus de demostración reconstruido. No es una reproducción exacta del sistema histórico: el corpus original no está disponible.",
+  "status": "prepared_not_executed",
+  "retrieval": {
+    "enabled": true,
+    "collection": "eval_baseline_demo_v1",
+    "top_k": 3,
+    "chunking_configuration": "recursive-character|size=1000|overlap=200|version=1",
+    "embedding_model": "nomic-embed-text",
+    "embedding_dimension": 768,
+    "index_version": "218ee8da1fdf",
+    "distance": "cosine",
+    "filters": null,
+    "min_score": null,
+    "reranking": false
+  },
+  "generation": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "temperature": 0.2,
+    "max_tokens": 800
+  },
+  "judge": {
+    "enabled": false,
+    "reason": "LLM-as-a-Judge requiere autorización de gasto y validación de concordancia."
+  },
+  "execution": {
+    "authorized": false,
+    "reason": "No se autorizan llamadas facturables en esta fase."
+  }
+}

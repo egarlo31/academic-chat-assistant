@@ -1,0 +1,15 @@
+{"task_id": "ARR-004", "reason": "No se pudo localizar el span de clang-ubsan: '-fsanitize=bounds: Out of bounds array indexing, in cases where the array bound '"}
+{"task_id": "TYP-001", "reason": "No se pudo localizar el span de gnu-c-reference-manual: 'Both ISO C99 and GNU C extensions add the integer types long long int and unsign'"}
+{"task_id": "FUN-001", "reason": "No se pudo localizar el span de gnu-c-reference-manual: 'Every program requires at least one function, called ‘main’.'"}
+{"task_id": "MEM-001", "reason": "No se pudo localizar el span de glibc-basic-allocation: 'This function returns a pointer to a newly allocated block size bytes long, or a'"}
+{"task_id": "LIB-005", "reason": "No se pudo localizar el span de glibc-formatted-output-basics: 'Ordinary characters in the template string are simply written to the output stre'"}
+{"task_id": "LIB-006", "reason": "No se pudo localizar el span de glibc-formatted-output-basics: 'This example shows the use of the ‘%d’ conversion to specify that an int argumen'"}
+{"task_id": "CMP-002", "reason": "No se pudo localizar el span de gcc-c-dialect-options: '‘c11’ ‘c1x’ ‘iso9899:2011’ ISO C11, the 2011 revision of the ISO C standard.'"}
+{"task_id": "CMP-003", "reason": "No se pudo localizar el span de gcc-c-dialect-options: '‘c17’ ‘c18’ ‘iso9899:2017’ ‘iso9899:2018’ ISO C17, the 2017 revision of the ISO '"}
+{"task_id": "UB-001", "reason": "No se pudo localizar el span de clang-ubsan: '-fsanitize=bounds: Out of bounds array indexing, in cases where the array bound '"}
+{"task_id": "UB-006", "reason": "No se pudo localizar el span de glibc-freeing-after-malloc: 'The size size must match the previously requested total size provided to malloc,'"}
+{"task_id": "STD-002", "reason": "No se pudo localizar el span de gcc-c-dialect-options: '‘c11’ ‘c1x’ ‘iso9899:2011’ ISO C11, the 2011 revision of the ISO C standard.'"}
+{"task_id": "STD-003", "reason": "No se pudo localizar el span de gcc-c-dialect-options: '‘c17’ ‘c18’ ‘iso9899:2017’ ‘iso9899:2018’ ISO C17, the 2017 revision of the ISO '"}
+{"task_id": "STD-004", "reason": "No se pudo localizar el span de gnu-c-reference-manual: 'Both ISO C99 and GNU C extensions add the integer types long long int and unsign'"}
+{"task_id": "CODE-005", "reason": "No se pudo localizar el span de clang-ubsan: '-fsanitize=bounds: Out of bounds array indexing, in cases where the array bound '"}
+{"task_id": "DBG-002", "reason": "No se pudo localizar el span de glibc-basic-allocation: 'This function returns a pointer to a newly allocated block size bytes long, or a'"}

@@ -1,0 +1,35 @@
+{
+  "experiment_id": "E9-H-filter",
+  "description": "Híbrido + filtro por compilador",
+  "mode": "hybrid",
+  "params": {
+    "rrf_k": 60,
+    "compiler_filter": true
+  },
+  "index": {
+    "index": "baseline",
+    "collection": "eval_baseline_demo_v1",
+    "reused": true,
+    "duration_s": 0.0,
+    "chunks": 360,
+    "storage": {
+      "chunks": 360,
+      "document_bytes": 315785,
+      "embedding_bytes": 1107360,
+      "metadata_bytes": 295700,
+      "total_bytes": 1718845
+    }
+  },
+  "chunking_configuration": "recursive-character|size=1000|overlap=200|version=1",
+  "postgres_url": "postgresql+psycopg://postgres@127.0.0.1:55433/rag_test_real",
+  "ollama_base_url": "http://127.0.0.1:11434",
+  "embedding_model": "nomic-embed-text",
+  "embedding_dimension": 768,
+  "k_values": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "candidate_k": 50
+}

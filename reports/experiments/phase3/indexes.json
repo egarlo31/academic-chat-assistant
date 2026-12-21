@@ -1,0 +1,128 @@
+{
+  "baseline": {
+    "index": "baseline",
+    "collection": "eval_baseline_demo_v1",
+    "reused": true,
+    "duration_s": 0.0,
+    "chunks": 360,
+    "storage": {
+      "chunks": 360,
+      "document_bytes": 315785,
+      "embedding_bytes": 1107360,
+      "metadata_bytes": 295700,
+      "total_bytes": 1718845
+    }
+  },
+  "c1000o0": {
+    "index": "c1000o0",
+    "collection": "p3_c1000_o0",
+    "reused": true,
+    "duration_s": 0.0,
+    "chunks": 332,
+    "storage": {
+      "chunks": 332,
+      "document_bytes": 285714,
+      "embedding_bytes": 1021232,
+      "metadata_bytes": 272056,
+      "total_bytes": 1579002
+    }
+  },
+  "c1000o100": {
+    "index": "c1000o100",
+    "collection": "p3_c1000_o100",
+    "reused": true,
+    "duration_s": 0.0,
+    "chunks": 343,
+    "storage": {
+      "chunks": 343,
+      "document_bytes": 295403,
+      "embedding_bytes": 1055068,
+      "metadata_bytes": 281792,
+      "total_bytes": 1632263
+    }
+  },
+  "c1500o300": {
+    "index": "c1500o300",
+    "collection": "p3_c1500_o300",
+    "reused": true,
+    "duration_s": 0.0,
+    "chunks": 246,
+    "storage": {
+      "chunks": 246,
+      "document_bytes": 326613,
+      "embedding_bytes": 756696,
+      "metadata_bytes": 202168,
+      "total_bytes": 1285477
+    }
+  },
+  "c2000o400": {
+    "index": "c2000o400",
+    "collection": "p3_c2000_o400",
+    "reused": true,
+    "duration_s": 0.0,
+    "chunks": 181,
+    "storage": {
+      "chunks": 181,
+      "document_bytes": 330036,
+      "embedding_bytes": 556756,
+      "metadata_bytes": 148732,
+      "total_bytes": 1035524
+    }
+  },
+  "c500o100": {
+    "index": "c500o100",
+    "collection": "p3_c500_o100",
+    "reused": true,
+    "duration_s": 0.0,
+    "chunks": 783,
+    "storage": {
+      "chunks": 783,
+      "document_bytes": 306087,
+      "embedding_bytes": 2408508,
+      "metadata_bytes": 642393,
+      "total_bytes": 3356988
+    }
+  },
+  "c750o150": {
+    "index": "c750o150",
+    "collection": "p3_c750_o150",
+    "reused": true,
+    "duration_s": 0.0,
+    "chunks": 512,
+    "storage": {
+      "chunks": 512,
+      "document_bytes": 311692,
+      "embedding_bytes": 1574912,
+      "metadata_bytes": 419952,
+      "total_bytes": 2306556
+    }
+  },
+  "clean": {
+    "index": "clean",
+    "collection": "p3_clean_1000_200_v2",
+    "reused": true,
+    "duration_s": 0.0,
+    "chunks": 326,
+    "storage": {
+      "chunks": 326,
+      "document_bytes": 277609,
+      "embedding_bytes": 1002776,
+      "metadata_bytes": 272256,
+      "total_bytes": 1552641
+    }
+  },
+  "section": {
+    "index": "section",
+    "collection": "p3_section_1000_200",
+    "reused": true,
+    "duration_s": 0.0,
+    "chunks": 407,
+    "storage": {
+      "chunks": 407,
+      "document_bytes": 294600,
+      "embedding_bytes": 1251932,
+      "metadata_bytes": 365711,
+      "total_bytes": 1912243
+    }
+  }
+}

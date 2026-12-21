@@ -31,10 +31,25 @@ class Settings(BaseSettings):
     postgres_db: str = "rag_db"
     pg_vector_collection: str = "tutor_c"
     rag_top_k: int = Field(default=3, gt=0)
+    # 0.0 = sin umbral: la abstención solo actúa sin evidencia recuperada.
+    # Un umbral mayor filtra chunks por score antes de llamar al LLM.
+    rag_min_score: float = Field(default=0.0, ge=0.0, le=1.0)
+    # Pool de candidatos del híbrido dense+BM25 (RRF k=10, ver configuración final).
+    rag_candidate_pool: int = Field(default=50, gt=0)
+    rag_rrf_k: int = Field(default=10, gt=0)
+    # Presupuesto de contexto conversacional e historial (caracteres).
+    history_max_messages: int = Field(default=20, gt=0)
+    history_max_chars: int = Field(default=12000, gt=0)
+    context_max_chars: int = Field(default=6000, gt=0)
+    # Seguridad perimetral (desactivadas si vacías/0).
+    cors_allow_origins: str = ""
+    rate_limit_per_minute: int = Field(default=0, ge=0)
 
     # Ollama Embeddings
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_embedding_model: str = "nomic-embed-text"
+    # nomic-embed-text produce 768 dimensiones; configurable para otros modelos.
+    ollama_embedding_dimension: int = Field(default=768, gt=0)
 
     @field_validator(
         "groq_model",
@@ -135,6 +150,13 @@ def get_database_url_async() -> str:
 
 PG_VECTOR_COLLECTION = settings.pg_vector_collection
 RAG_TOP_K = settings.rag_top_k
+RAG_MIN_SCORE = settings.rag_min_score
+RAG_CANDIDATE_POOL = settings.rag_candidate_pool
+RAG_RRF_K = settings.rag_rrf_k
+HISTORY_MAX_MESSAGES = settings.history_max_messages
+HISTORY_MAX_CHARS = settings.history_max_chars
+CONTEXT_MAX_CHARS = settings.context_max_chars
 
 OLLAMA_BASE_URL = settings.ollama_base_url
 OLLAMA_EMBEDDING_MODEL = settings.ollama_embedding_model
+OLLAMA_EMBEDDING_DIMENSION = settings.ollama_embedding_dimension

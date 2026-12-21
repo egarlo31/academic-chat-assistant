@@ -1,0 +1,103 @@
+{
+  "experiment": "phase3_2-e11-preparation",
+  "reranker": "lexical-overlap",
+  "dataset": "evaluation/datasets/dev.jsonl",
+  "dataset_sha256": "cbe26b356eef1d6b5bbea660a5793b33ac999047635af4fd2529e58ba3ff151a",
+  "heldout_sha256_observed_only": "f3b04ba250cb8faf9ae1aae8e3f2ec05fce59ea1ff7b12babbcb9e7781efa573",
+  "pool_source": "reports/experiments/phase3_1/candidate_recall (top-50)",
+  "pool": 50,
+  "top_k": 10,
+  "reconstructed_chunks": 360,
+  "model_downloaded": false,
+  "configs": {
+    "E0-dense": {
+      "n": 64,
+      "hit@1": 0.21875,
+      "hit@3": 0.453125,
+      "hit@5": 0.59375,
+      "hit@10": 0.65625,
+      "recall@3": 0.4453125,
+      "recall@5": 0.578125,
+      "recall@10": 0.6484375,
+      "mrr@10": 0.3634982638888889,
+      "ndcg@5": 0.40626555565731737,
+      "rerank_latency_ms_mean": 1.2747467480949126
+    },
+    "RRF10": {
+      "n": 64,
+      "hit@1": 0.171875,
+      "hit@3": 0.3125,
+      "hit@5": 0.390625,
+      "hit@10": 0.5625,
+      "recall@3": 0.3125,
+      "recall@5": 0.390625,
+      "recall@10": 0.5625,
+      "mrr@10": 0.26841517857142855,
+      "ndcg@5": 0.28127823127027174,
+      "rerank_latency_ms_mean": 1.3375735616136808
+    },
+    "RRF60": {
+      "n": 64,
+      "hit@1": 0.171875,
+      "hit@3": 0.3125,
+      "hit@5": 0.390625,
+      "hit@10": 0.5625,
+      "recall@3": 0.3125,
+      "recall@5": 0.390625,
+      "recall@10": 0.5625,
+      "mrr@10": 0.26799975198412695,
+      "ndcg@5": 0.28127823127027174,
+      "rerank_latency_ms_mean": 1.3359094564293628
+    }
+  },
+  "paired_vs_noop": {
+    "E0-dense": {
+      "hit@3": {
+        "mean_difference": 0.0625,
+        "ci_low": -0.046875,
+        "ci_high": 0.171875,
+        "p_value": 0.3106,
+        "n": 64
+      },
+      "recall@5": {
+        "mean_difference": 0.0703125,
+        "ci_low": -0.015625,
+        "ci_high": 0.15625,
+        "p_value": 0.1296,
+        "n": 64
+      }
+    },
+    "RRF10": {
+      "hit@3": {
+        "mean_difference": -0.171875,
+        "ci_low": -0.28125,
+        "ci_high": -0.078125,
+        "p_value": 0.0008,
+        "n": 64
+      },
+      "recall@5": {
+        "mean_difference": -0.1875,
+        "ci_low": -0.296875,
+        "ci_high": -0.078125,
+        "p_value": 0.0008,
+        "n": 64
+      }
+    },
+    "RRF60": {
+      "hit@3": {
+        "mean_difference": -0.15625,
+        "ci_low": -0.265625,
+        "ci_high": -0.0625,
+        "p_value": 0.0012,
+        "n": 64
+      },
+      "recall@5": {
+        "mean_difference": -0.15625,
+        "ci_low": -0.265625,
+        "ci_high": -0.046875,
+        "p_value": 0.0046,
+        "n": 64
+      }
+    }
+  }
+}

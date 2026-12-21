@@ -1,0 +1,152 @@
+{
+  "E0-dense": {
+    "n": 20,
+    "recall": {
+      "1": 0.325,
+      "3": 0.575,
+      "5": 0.625,
+      "10": 0.725,
+      "20": 0.8,
+      "50": 0.85
+    },
+    "hit": {
+      "1": 0.4,
+      "3": 0.65,
+      "5": 0.65,
+      "10": 0.75,
+      "20": 0.8,
+      "50": 0.85
+    },
+    "mrr": 0.5348,
+    "mrr_at_50": 0.5348,
+    "cases_with_relevant_in_pool": 17,
+    "ideal_reranker_ceiling": {
+      "note": "Cota teórica si el pool se ordenara perfectamente; no es alcanzable automáticamente.",
+      "hit_at_3": 0.85,
+      "mrr": 0.85,
+      "recall": {
+        "1": 0.75,
+        "3": 0.85,
+        "5": 0.85,
+        "10": 0.85,
+        "20": 0.85,
+        "50": 0.85
+      }
+    },
+    "rank_distribution": {
+      "1": 8,
+      "2-3": 5,
+      "4-5": 0,
+      "6-10": 2,
+      "11-20": 1,
+      "21-50": 1,
+      "absent": 3
+    },
+    "latency_p50_ms": 27.259,
+    "latency_p95_ms": 43.316,
+    "failure_breakdown_top3_miss": {
+      "rerankable_in_pool": 4,
+      "absent_from_pool": 3
+    }
+  },
+  "RRF10": {
+    "n": 20,
+    "recall": {
+      "1": 0.325,
+      "3": 0.575,
+      "5": 0.65,
+      "10": 0.75,
+      "20": 0.85,
+      "50": 0.9
+    },
+    "hit": {
+      "1": 0.4,
+      "3": 0.6,
+      "5": 0.65,
+      "10": 0.75,
+      "20": 0.85,
+      "50": 0.9
+    },
+    "mrr": 0.5349,
+    "mrr_at_50": 0.5349,
+    "cases_with_relevant_in_pool": 18,
+    "ideal_reranker_ceiling": {
+      "note": "Cota teórica si el pool se ordenara perfectamente; no es alcanzable automáticamente.",
+      "hit_at_3": 0.9,
+      "mrr": 0.9,
+      "recall": {
+        "1": 0.8,
+        "3": 0.9,
+        "5": 0.9,
+        "10": 0.9,
+        "20": 0.9,
+        "50": 0.9
+      }
+    },
+    "rank_distribution": {
+      "1": 8,
+      "2-3": 4,
+      "4-5": 1,
+      "6-10": 2,
+      "11-20": 2,
+      "21-50": 1,
+      "absent": 2
+    },
+    "latency_p50_ms": 27.831,
+    "latency_p95_ms": 44.09,
+    "failure_breakdown_top3_miss": {
+      "rerankable_in_pool": 6,
+      "absent_from_pool": 2
+    }
+  },
+  "RRF60": {
+    "n": 20,
+    "recall": {
+      "1": 0.3,
+      "3": 0.575,
+      "5": 0.65,
+      "10": 0.8,
+      "20": 0.8,
+      "50": 0.9
+    },
+    "hit": {
+      "1": 0.35,
+      "3": 0.6,
+      "5": 0.65,
+      "10": 0.8,
+      "20": 0.8,
+      "50": 0.9
+    },
+    "mrr": 0.5052,
+    "mrr_at_50": 0.5052,
+    "cases_with_relevant_in_pool": 18,
+    "ideal_reranker_ceiling": {
+      "note": "Cota teórica si el pool se ordenara perfectamente; no es alcanzable automáticamente.",
+      "hit_at_3": 0.9,
+      "mrr": 0.9,
+      "recall": {
+        "1": 0.8,
+        "3": 0.9,
+        "5": 0.9,
+        "10": 0.9,
+        "20": 0.9,
+        "50": 0.9
+      }
+    },
+    "rank_distribution": {
+      "1": 7,
+      "2-3": 5,
+      "4-5": 1,
+      "6-10": 3,
+      "11-20": 0,
+      "21-50": 2,
+      "absent": 2
+    },
+    "latency_p50_ms": 27.831,
+    "latency_p95_ms": 44.09,
+    "failure_breakdown_top3_miss": {
+      "rerankable_in_pool": 6,
+      "absent_from_pool": 2
+    }
+  }
+}

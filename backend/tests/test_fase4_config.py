@@ -4,11 +4,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import ValidationError
-
-from app.config.settings import RedactingFormatter, Settings
-from app.rag.exceptions import RetrievalError
 from main import app
+from pydantic import SecretStr, ValidationError
+
+from app.config.settings import RedactingFormatter, Settings, settings
+from app.rag.exceptions import RetrievalError
 
 
 def test_configuracion_valida_e_invalida():
@@ -28,7 +28,14 @@ def test_configuracion_valida_e_invalida():
     with pytest.raises(ValidationError):
         Settings(_env_file=None, postgres_port=99999)
 
-    cfg_sin_secretos = Settings(_env_file=None)
+    # Se pasan explícitamente None para no depender de variables del entorno:
+    # pydantic-settings leería GROQ_API_KEY/POSTGRES_PASSWORD del proceso y el
+    # resultado del test cambiaría según la máquina.
+    cfg_sin_secretos = Settings(
+        _env_file=None,
+        groq_api_key=None,
+        postgres_password=None,
+    )
     with pytest.raises(ValueError):
         cfg_sin_secretos.require_groq_api_key()
     with pytest.raises(ValueError):
@@ -36,7 +43,10 @@ def test_configuracion_valida_e_invalida():
 
 
 def test_arranque_con_dependencia_caida_devuelve_503(monkeypatch):
-    monkeypatch.setenv("POSTGRES_PASSWORD", "dummy_password")
+    # `settings` se instancia al importar el módulo; modificar os.environ en el
+    # test no se relee. Se aísla el valor en el objeto compartido que usa el
+    # retriever, sin depender de backend/.env ni de variables exportadas.
+    monkeypatch.setattr(settings, "postgres_password", SecretStr("dummy_password"))
 
     with (
         patch("main.GroqProvider") as mock_provider_cls,

@@ -14,12 +14,12 @@ from collections.abc import Iterator
 import httpx
 import pytest
 import uvicorn
+from conftest import FakeLLMProvider, FakeRetriever
 from fastapi import FastAPI
 
 from app.application.chat_service import ChatService
 from app.rag.retriever import RetrievedChunk
 from app.routes.chat import router
-from conftest import FakeLLMProvider, FakeRetriever
 
 URL = "/api/v1/chat"
 PREGUNTA = {"message": "¿Qué es un puntero en C?"}
@@ -78,6 +78,14 @@ def test_rend01_tiempo_de_respuesta(base_url: str) -> None:
 
 
 # Estres01
+#
+# Clasificación (Fase 1): benchmark de concurrencia dependiente del entorno, no
+# prueba funcional. Con 500 conexiones TCP simultáneas en loopback, macOS limita
+# la cola de aceptación a kern.ipc.somaxconn=128 y algunas conexiones reciben RST
+# (httpx.ConnectError). Evidencia: 100/200 concurrentes pasan; 300/500 fallan de
+# forma no determinista (406/500 y 447/500 en corridas distintas). Las aserciones
+# originales se conservan; la prueba se ejecuta con `pytest -m stress`.
+@pytest.mark.stress
 def test_estres01_500_peticiones_concurrentes(base_url: str) -> None:
     async def ejecutar() -> list[tuple[bool, float]]:
         limits = httpx.Limits(max_connections=500)

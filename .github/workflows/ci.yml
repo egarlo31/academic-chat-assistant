@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - name: Instalar dependencias fijadas
+        run: uv sync --frozen
+      - name: Descargar corpus demo verificado (tests de reconstrucción)
+        run: uv run python scripts/fetch_demo_corpus.py --force --ipv4
+      - name: Lint (Ruff)
+        run: uv run ruff check .
+      - name: Tests unitarios herméticos
+        run: uv run pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependencias fijadas
+        working-directory: frontend
+        run: npm ci
+      - name: Lint (ESLint)
+        working-directory: frontend
+        run: npm run lint
+      - name: Tests (Vitest)
+        working-directory: frontend
+        run: npm run test:run
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend
+        run: docker build -f backend/Dockerfile .
+      - name: Build frontend
+        run: docker build -f frontend/Dockerfile .

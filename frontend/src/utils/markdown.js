@@ -13,6 +13,7 @@ const INLINE_PATTERN =
 export function sanitizeUrl(url) {
   if (typeof url !== 'string') return null;
   // El navegador ignora espacios y caracteres de control dentro del esquema.
+  // eslint-disable-next-line no-control-regex -- se eliminan caracteres de control a propósito
   const compact = url.replace(/[\u0000- \u007f-\u009f]/g, '');
   if (!compact) return null;
 

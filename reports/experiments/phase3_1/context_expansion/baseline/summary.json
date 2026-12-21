@@ -1,0 +1,48 @@
+{
+  "index": {
+    "name": "baseline",
+    "collection": "eval_baseline_demo_v1",
+    "chunk_size": 1000,
+    "chunk_overlap": 200,
+    "section_aware": false,
+    "clean_boilerplate": false
+  },
+  "n": 64,
+  "context_budget_chars": 3000,
+  "strategies": {
+    "baseline": {
+      "evidence_coverage": 0.3828,
+      "hit_context": 0.3906,
+      "tokens": 659.2656,
+      "chunks": 3.0,
+      "unique_documents": 1.5156,
+      "redundancy": 0.0,
+      "added_chunks": 0.0,
+      "added_tokens": 0.0,
+      "expansion_ms": 0.0
+    },
+    "neighbor_pm1": {
+      "evidence_coverage": 0.3828,
+      "hit_context": 0.3906,
+      "tokens": 671.1719,
+      "chunks": 3.1094,
+      "unique_documents": 1.5156,
+      "redundancy": 0.0,
+      "added_chunks": 0.1094,
+      "added_tokens": 11.9062,
+      "expansion_ms": 0.0658
+    },
+    "neighbor_pm2": {
+      "evidence_coverage": 0.3828,
+      "hit_context": 0.3906,
+      "tokens": 690.8281,
+      "chunks": 3.3281,
+      "unique_documents": 1.5156,
+      "redundancy": 0.0,
+      "added_chunks": 0.3281,
+      "added_tokens": 31.5625,
+      "expansion_ms": 0.0583
+    }
+  },
+  "retrieval_ms_mean": 20.7764
+}

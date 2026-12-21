@@ -1,0 +1,53 @@
+{
+  "experiment": "phase3_2-e11-preparation",
+  "reranker": "none",
+  "dataset": "evaluation/datasets/dev.jsonl",
+  "dataset_sha256": "cbe26b356eef1d6b5bbea660a5793b33ac999047635af4fd2529e58ba3ff151a",
+  "heldout_sha256_observed_only": "f3b04ba250cb8faf9ae1aae8e3f2ec05fce59ea1ff7b12babbcb9e7781efa573",
+  "pool_source": "reports/experiments/phase3_1/candidate_recall (top-50)",
+  "pool": 50,
+  "top_k": 10,
+  "reconstructed_chunks": 360,
+  "model_downloaded": false,
+  "configs": {
+    "E0-dense": {
+      "n": 64,
+      "hit@1": 0.296875,
+      "hit@3": 0.390625,
+      "hit@5": 0.515625,
+      "hit@10": 0.625,
+      "recall@3": 0.3828125,
+      "recall@5": 0.5078125,
+      "recall@10": 0.6171875,
+      "mrr@10": 0.37310887896825395,
+      "ndcg@5": 0.39084678761826025,
+      "rerank_latency_ms_mean": 0.0001966527634067461
+    },
+    "RRF10": {
+      "n": 64,
+      "hit@1": 0.265625,
+      "hit@3": 0.484375,
+      "hit@5": 0.578125,
+      "hit@10": 0.625,
+      "recall@3": 0.484375,
+      "recall@5": 0.578125,
+      "recall@10": 0.625,
+      "mrr@10": 0.3935329861111111,
+      "ndcg@5": 0.4358252403939037,
+      "rerank_latency_ms_mean": 0.00011453266779426485
+    },
+    "RRF60": {
+      "n": 64,
+      "hit@1": 0.28125,
+      "hit@3": 0.46875,
+      "hit@5": 0.546875,
+      "hit@10": 0.65625,
+      "recall@3": 0.46875,
+      "recall@5": 0.546875,
+      "recall@10": 0.65625,
+      "mrr@10": 0.403031994047619,
+      "ndcg@5": 0.4290959191740069,
+      "rerank_latency_ms_mean": 0.00011196880222996697
+    }
+  }
+}

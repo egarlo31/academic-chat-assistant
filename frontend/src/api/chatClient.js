@@ -10,6 +10,17 @@ function buildChatUrl() {
   return `${base}/api/v1/chat`;
 }
 
+function toCitations(value) {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (citation) =>
+      citation &&
+      Number.isInteger(citation.n) &&
+      typeof citation.title === 'string' &&
+      typeof citation.url === 'string',
+  );
+}
+
 function toSources(value) {
   if (!Array.isArray(value)) return [];
   return value.filter(
@@ -21,7 +32,10 @@ function toSources(value) {
  * Envía la pregunta al backend.
  * @returns {Promise<{answer: string, sources: Array<{title: string, url: string, score: number}>}>}
  */
-export async function askAssistant(message, { signal, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+export async function askAssistant(
+  message,
+  { signal, timeoutMs = DEFAULT_TIMEOUT_MS, history = [] } = {},
+) {
   const controller = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -34,10 +48,20 @@ export async function askAssistant(message, { signal, timeoutMs = DEFAULT_TIMEOU
   signal?.addEventListener('abort', abortFromCaller);
 
   try {
+    const cleanHistory = (Array.isArray(history) ? history : [])
+      .filter(
+        (turn) =>
+          (turn.role === 'user' || turn.role === 'assistant') &&
+          typeof turn.content === 'string' &&
+          turn.content.trim(),
+      )
+      .slice(-20)
+      .map((turn) => ({ role: turn.role, content: turn.content }));
+    const requestBody = cleanHistory.length ? { message, history: cleanHistory } : { message };
     const response = await fetch(buildChatUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify(requestBody),
       signal: controller.signal,
     });
 
@@ -55,7 +79,11 @@ export async function askAssistant(message, { signal, timeoutMs = DEFAULT_TIMEOU
       throw new Error(FORMAT_MESSAGE);
     }
 
-    return { answer: payload.answer.trim(), sources: toSources(payload.sources) };
+    return {
+      answer: payload.answer.trim(),
+      sources: toSources(payload.sources),
+      citations: toCitations(payload.citations),
+    };
   } catch (error) {
     if (timedOut) throw new Error(TIMEOUT_MESSAGE);
     if (error?.name === 'TypeError') throw new Error(NETWORK_MESSAGE);

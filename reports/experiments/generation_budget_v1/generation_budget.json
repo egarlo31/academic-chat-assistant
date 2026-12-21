@@ -1,0 +1,607 @@
+{
+  "run_id": "20261221T061755Z_139fc3de",
+  "cases": 64,
+  "token_estimator": "ceil(caracteres / 4); aproximación, no tokenizer real",
+  "generation": {
+    "input_tokens": 78935,
+    "output_tokens": 51200,
+    "total_tokens": 130135
+  },
+  "judge": {
+    "metrics": [
+      "technical_correctness",
+      "faithfulness",
+      "groundedness",
+      "answer_relevancy",
+      "citation_accuracy",
+      "citation_completeness",
+      "educational_usefulness",
+      "abstention_accuracy",
+      "version_compatibility"
+    ],
+    "input_tokens": 635625,
+    "output_tokens": 34560,
+    "total_tokens": 670185
+  },
+  "grand_total_tokens": 800320,
+  "cost_note": "El coste monetario requiere el precio vigente de Groq; no se inventa. Multiplicar los tokens por la tarifa actual de entrada/salida.",
+  "per_case": [
+    {
+      "task_id": "PTR-001",
+      "category": "pointers",
+      "chunks": 3,
+      "input_tokens": 1159,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1026,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "PTR-002",
+      "category": "pointers",
+      "chunks": 3,
+      "input_tokens": 1185,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1076,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "PTR-005",
+      "category": "pointers",
+      "chunks": 3,
+      "input_tokens": 1264,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1131,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "PTR-006",
+      "category": "pointers",
+      "chunks": 3,
+      "input_tokens": 1318,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1213,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "ARR-001",
+      "category": "arrays",
+      "chunks": 3,
+      "input_tokens": 1299,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1152,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "ARR-003",
+      "category": "arrays",
+      "chunks": 3,
+      "input_tokens": 1206,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1071,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "ARR-004",
+      "category": "arrays",
+      "chunks": 3,
+      "input_tokens": 1230,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1118,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "ARR-005",
+      "category": "arrays",
+      "chunks": 3,
+      "input_tokens": 1286,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1167,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "STU-001",
+      "category": "structs_unions",
+      "chunks": 3,
+      "input_tokens": 1215,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1091,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "STU-002",
+      "category": "structs_unions",
+      "chunks": 3,
+      "input_tokens": 1263,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1131,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "STU-003",
+      "category": "structs_unions",
+      "chunks": 3,
+      "input_tokens": 1273,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1140,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "STU-005",
+      "category": "structs_unions",
+      "chunks": 3,
+      "input_tokens": 1212,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1078,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "TYP-001",
+      "category": "data_types",
+      "chunks": 3,
+      "input_tokens": 1258,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1121,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "TYP-004",
+      "category": "data_types",
+      "chunks": 3,
+      "input_tokens": 1256,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1126,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "TYP-005",
+      "category": "data_types",
+      "chunks": 3,
+      "input_tokens": 1274,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1145,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "OPE-001",
+      "category": "operators",
+      "chunks": 3,
+      "input_tokens": 1197,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1064,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "OPE-002",
+      "category": "operators",
+      "chunks": 3,
+      "input_tokens": 1173,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1042,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "OPE-003",
+      "category": "operators",
+      "chunks": 3,
+      "input_tokens": 1279,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1145,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "OPE-004",
+      "category": "operators",
+      "chunks": 3,
+      "input_tokens": 1191,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1057,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "CTL-001",
+      "category": "control_flow",
+      "chunks": 3,
+      "input_tokens": 1280,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1148,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "CTL-003",
+      "category": "control_flow",
+      "chunks": 3,
+      "input_tokens": 1258,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1129,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "FUN-001",
+      "category": "functions",
+      "chunks": 3,
+      "input_tokens": 1155,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1020,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "FUN-002",
+      "category": "functions",
+      "chunks": 3,
+      "input_tokens": 1310,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1182,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "FUN-003",
+      "category": "functions",
+      "chunks": 3,
+      "input_tokens": 1306,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1173,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "MEM-001",
+      "category": "dynamic_memory",
+      "chunks": 3,
+      "input_tokens": 1170,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1033,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "MEM-002",
+      "category": "dynamic_memory",
+      "chunks": 3,
+      "input_tokens": 1245,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1116,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "MEM-003",
+      "category": "dynamic_memory",
+      "chunks": 3,
+      "input_tokens": 1257,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1134,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "MEM-007",
+      "category": "dynamic_memory",
+      "chunks": 3,
+      "input_tokens": 1219,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1102,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "LIB-001",
+      "category": "standard_library",
+      "chunks": 3,
+      "input_tokens": 1202,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1068,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "LIB-002",
+      "category": "standard_library",
+      "chunks": 3,
+      "input_tokens": 1231,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1109,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "LIB-005",
+      "category": "standard_library",
+      "chunks": 3,
+      "input_tokens": 1224,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1102,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "LIB-006",
+      "category": "standard_library",
+      "chunks": 3,
+      "input_tokens": 1223,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1090,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "LIB-008",
+      "category": "standard_library",
+      "chunks": 3,
+      "input_tokens": 1221,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1083,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "PRE-001",
+      "category": "preprocessor",
+      "chunks": 3,
+      "input_tokens": 1144,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1018,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "PRE-002",
+      "category": "preprocessor",
+      "chunks": 3,
+      "input_tokens": 1259,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1121,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "PRE-003",
+      "category": "preprocessor",
+      "chunks": 3,
+      "input_tokens": 1032,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 897,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "PRE-004",
+      "category": "preprocessor",
+      "chunks": 3,
+      "input_tokens": 1175,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1039,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "CMP-001",
+      "category": "compilation_linking",
+      "chunks": 3,
+      "input_tokens": 1298,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1161,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "CMP-002",
+      "category": "compilation_linking",
+      "chunks": 3,
+      "input_tokens": 1231,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1089,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "CMP-003",
+      "category": "compilation_linking",
+      "chunks": 3,
+      "input_tokens": 1096,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 958,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "CMP-004",
+      "category": "compilation_linking",
+      "chunks": 3,
+      "input_tokens": 1264,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1142,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "CMP-005",
+      "category": "compilation_linking",
+      "chunks": 3,
+      "input_tokens": 1220,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1078,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "UB-001",
+      "category": "undefined_behavior",
+      "chunks": 3,
+      "input_tokens": 1302,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1168,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "UB-002",
+      "category": "undefined_behavior",
+      "chunks": 3,
+      "input_tokens": 1129,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 999,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "UB-003",
+      "category": "undefined_behavior",
+      "chunks": 3,
+      "input_tokens": 1300,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1174,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "UB-004",
+      "category": "undefined_behavior",
+      "chunks": 3,
+      "input_tokens": 1277,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1153,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "UB-006",
+      "category": "undefined_behavior",
+      "chunks": 3,
+      "input_tokens": 1200,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1067,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "STD-001",
+      "category": "standards_compatibility",
+      "chunks": 3,
+      "input_tokens": 1228,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1097,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "STD-002",
+      "category": "standards_compatibility",
+      "chunks": 3,
+      "input_tokens": 1229,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1092,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "STD-003",
+      "category": "standards_compatibility",
+      "chunks": 3,
+      "input_tokens": 1229,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1107,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "STD-004",
+      "category": "standards_compatibility",
+      "chunks": 3,
+      "input_tokens": 1244,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1120,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "STD-005",
+      "category": "standards_compatibility",
+      "chunks": 3,
+      "input_tokens": 1271,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1144,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "STD-006",
+      "category": "standards_compatibility",
+      "chunks": 3,
+      "input_tokens": 1307,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1185,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "EXT-001",
+      "category": "compiler_extensions",
+      "chunks": 3,
+      "input_tokens": 1195,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1070,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "EXT-002",
+      "category": "compiler_extensions",
+      "chunks": 3,
+      "input_tokens": 1236,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1110,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "EXT-003",
+      "category": "compiler_extensions",
+      "chunks": 3,
+      "input_tokens": 1272,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1145,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "CODE-001",
+      "category": "code_interpretation",
+      "chunks": 3,
+      "input_tokens": 1250,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1095,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "CODE-002",
+      "category": "code_interpretation",
+      "chunks": 3,
+      "input_tokens": 1274,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1143,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "CODE-003",
+      "category": "code_interpretation",
+      "chunks": 3,
+      "input_tokens": 1282,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1154,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "CODE-005",
+      "category": "code_interpretation",
+      "chunks": 3,
+      "input_tokens": 1220,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1086,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "DBG-001",
+      "category": "debugging",
+      "chunks": 3,
+      "input_tokens": 1166,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1038,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "DBG-002",
+      "category": "debugging",
+      "chunks": 3,
+      "input_tokens": 1256,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1130,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "DBG-004",
+      "category": "debugging",
+      "chunks": 3,
+      "input_tokens": 1249,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1123,
+      "judge_output_tokens_per_metric": 60
+    },
+    {
+      "task_id": "CON-001",
+      "category": "contradictory_documentation",
+      "chunks": 3,
+      "input_tokens": 1261,
+      "output_tokens": 800,
+      "judge_input_tokens_per_metric": 1139,
+      "judge_output_tokens_per_metric": 60
+    }
+  ],
+  "executed": false
+}

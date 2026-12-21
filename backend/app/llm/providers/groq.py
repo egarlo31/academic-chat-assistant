@@ -4,10 +4,10 @@ import random
 from typing import Any
 
 from groq import (
-    AsyncGroq,
     APIConnectionError,
     APIStatusError,
     APITimeoutError,
+    AsyncGroq,
     RateLimitError,
 )
 
@@ -27,6 +27,21 @@ from app.llm.exceptions import (
 
 logger = logging.getLogger(__name__)
 
+
+def parse_retry_after(headers: Any, *, cap_seconds: float = 30.0) -> float | None:
+    """Extrae Retry-After (segundos) de cabeceras tipo httpx; None si no aplica."""
+    try:
+        raw = headers.get("retry-after") if headers is not None else None
+    except Exception:  # noqa: BLE001 - cabeceras exóticas de dobles/SDK
+        return None
+    if raw is None:
+        return None
+    try:
+        seconds = float(raw)
+    except (TypeError, ValueError):
+        return None
+    return max(0.0, min(seconds, cap_seconds))
+
 class GroqProvider(LLMProvider):
     def __init__(self):
         try:
@@ -42,8 +57,10 @@ class GroqProvider(LLMProvider):
         self.model = GROQ_MODEL
         self.max_retries = GROQ_MAX_RETRIES
 
-    async def _backoff(self, attempt: int):
+    async def _backoff(self, attempt: int, retry_after: float | None = None):
         wait = (2 ** attempt) + random.uniform(0, 0.5)
+        if retry_after is not None:
+            wait = max(wait, retry_after)
         await asyncio.sleep(wait)
 
     async def generate(
@@ -77,7 +94,8 @@ class GroqProvider(LLMProvider):
                 if attempt >= self.max_retries:
                     raise LLMRateLimitError("Límite de uso de Groq excedido.") from exc
                 logger.warning("Rate limit (429). Reintentando...")
-                await self._backoff(attempt)
+                retry_after = parse_retry_after(getattr(getattr(exc, "response", None), "headers", None))
+                await self._backoff(attempt, retry_after=retry_after)
 
             except APITimeoutError as exc:
                 if attempt >= self.max_retries:

@@ -34,6 +34,7 @@ describe('chatClient', () => {
     await expect(askAssistant('¿Qué es un puntero?')).resolves.toEqual({
       answer: 'Hola',
       sources,
+      citations: [],
     });
   });
 
@@ -101,5 +102,30 @@ describe('chatClient', () => {
     await askAssistant('¿Qué es malloc?');
 
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ message: '¿Qué es malloc?' });
+  });
+
+  // CP-CLI-008: historial multi-turno y citas validadas
+  it('envía el historial reciente y devuelve las citas', async () => {
+    const citations = [{ n: 1, chunk_id: 'c1', title: 'Manual', url: 'https://a.com', score: 0.9 }];
+    const fetchMock = vi.fn(async () =>
+      reply(200, { answer: 'ok [1]', sources: [], citations: [...citations, { n: 'x' }] }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await askAssistant('¿y cómo lo libero?', {
+      history: [
+        { role: 'user', content: '¿Qué es malloc?' },
+        { role: 'assistant', content: 'Reserva memoria.' },
+      ],
+    });
+
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      message: '¿y cómo lo libero?',
+      history: [
+        { role: 'user', content: '¿Qué es malloc?' },
+        { role: 'assistant', content: 'Reserva memoria.' },
+      ],
+    });
+    expect(result.citations).toEqual(citations);
   });
 });

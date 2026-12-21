@@ -1,0 +1,34 @@
+{
+  "experiment_id": "E9-H-c1000o0",
+  "description": "Híbrido sobre chunking 1000/0",
+  "mode": "hybrid",
+  "params": {
+    "rrf_k": 60
+  },
+  "index": {
+    "index": "c1000o0",
+    "collection": "p3_c1000_o0",
+    "reused": true,
+    "duration_s": 0.0,
+    "chunks": 332,
+    "storage": {
+      "chunks": 332,
+      "document_bytes": 285714,
+      "embedding_bytes": 1021232,
+      "metadata_bytes": 272056,
+      "total_bytes": 1579002
+    }
+  },
+  "chunking_configuration": "recursive-character|size=1000|overlap=0|version=1",
+  "postgres_url": "postgresql+psycopg://postgres@127.0.0.1:55433/rag_test_real",
+  "ollama_base_url": "http://127.0.0.1:11434",
+  "embedding_model": "nomic-embed-text",
+  "embedding_dimension": 768,
+  "k_values": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "candidate_k": 50
+}
