@@ -116,6 +116,11 @@ def test_evaluate_pool_lexical_promueve_solapamiento() -> None:
 
 
 def test_reconstruccion_corpus_baseline_cubre_el_pool() -> None:
-    texts = reconstruct_chunk_texts()
+    from app.ingestion.loader import DocumentLoadError
+
+    try:
+        texts = reconstruct_chunk_texts()
+    except DocumentLoadError:
+        pytest.skip("Faltan documentos locales del corpus; ejecuta fetch_demo_corpus.py.")
     assert len(texts) == 360
     assert texts["gnu-c-reference-manual:c0000"].text

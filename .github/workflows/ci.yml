@@ -14,10 +14,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v3
-        with:
-          python-version: "3.12"
       - name: Instalar dependencias fijadas
         run: uv sync --frozen
+      - name: Descargar corpus demo verificado (tests de reconstrucción)
+        run: uv run python scripts/fetch_demo_corpus.py --force --ipv4
       - name: Lint (Ruff)
         run: uv run ruff check .
       - name: Tests unitarios herméticos
