@@ -78,12 +78,24 @@ async def lifespan(app: FastAPI):
     retriever = None
 
     try:
-        provider = GroqProvider()
+        try:
+            provider = GroqProvider()
+        except LLMConfigurationError as e:
+            # Sin clave de Groq la generación no está disponible, pero el
+            # proceso arranca en modo degradado: /health responde, /ready
+            # devuelve 503 y /api/v1/chat devuelve 503 (ver get_chat_service).
+            logger.warning(
+                "Groq no configurado: generación NO disponible (modo degradado). %s", e
+            )
+            provider = None
         retriever = HybridRetriever(PostgresRetriever())
-        app.state.chat_service = ChatService(provider, retriever)
-        logger.info("ChatService, GroqProvider e HybridRetriever inicializados correctamente.")
+        if provider is not None:
+            app.state.chat_service = ChatService(provider, retriever)
+            logger.info("ChatService, GroqProvider e HybridRetriever inicializados correctamente.")
+        else:
+            logger.warning("Servicio en modo degradado: chat no disponible hasta configurar GROQ_API_KEY.")
         yield
-    except (LLMConfigurationError, ValueError) as e:
+    except ValueError as e:
         logger.critical("Error fatal de configuración (sin secretos): %s", e)
         raise RuntimeError(
             "No se puede iniciar el servidor sin configuración válida; revise el registro."

@@ -49,21 +49,61 @@ Groq (LLM, injectable provider) · React 18 + Vite · Vitest · Pytest · Ruff �
 · Docker Compose. Python dependencies are pinned with `uv` (`pyproject.toml` +
 `uv.lock`); frontend with `frontend/package-lock.json`.
 
-## Quick start
+## Quick start — un solo comando
 
-Requirements: Python 3.12, Node 22, Docker, and a local Ollama with the
-embedding model. A Groq API key is needed for live answers.
+Requirements: Python 3.12, Node 22, Docker (Engine running) and a **running**
+local Ollama. The embedding model (`nomic-embed-text`) is pulled automatically
+only if missing.
 
 ```sh
-cp .env.example .env   # set GROQ_API_KEY and POSTGRES_PASSWORD
-make setup             # uv sync --frozen + npm ci
-make fetch-corpus      # verified demo corpus download (SHA-256)
-docker compose up -d db
-POSTGRES_PASSWORD=<the same password> make ingest   # idempotent ingestion
-make start             # or: uv run uvicorn main:app --app-dir backend --reload
+cd <repo-root>   # ¡desde la raíz! Si estás en frontend/: cd ..
+make run
 ```
 
+`make run` does everything, in order: checks host dependencies, Docker and
+Ollama; creates `.env` from `.env.example` if missing and securely prompts
+(hidden input, never printed or logged) for any missing credentials;
+syncs Python deps; downloads/verifies the corpus by SHA-256 only if needed;
+starts PostgreSQL/pgvector and waits until healthy; runs the idempotent
+ingestion into `PG_VECTOR_COLLECTION` and verifies that the retriever uses
+exactly that collection; builds/starts backend + frontend; waits for
+`/health`, `/ready` and the frontend; verifies Docker→Ollama connectivity;
+and prints the final status and URLs. Re-running it is safe: no documents
+are duplicated and no data is destroyed.
+
+- App: http://127.0.0.1:8080 · Backend: http://127.0.0.1:8000/health, /ready
+- **Groq:** without a real `GROQ_API_KEY` the system starts in **degraded
+  mode** (`/health` OK, `/ready` and chat return 503) and `make run` says so
+  explicitly and exits with code 2 — it never claims to be fully operational.
+  Configure the key (prompted securely on first run, or edit `.env`) and run
+  `make restart`. No fake keys are ever generated.
+- Caveat: changing `POSTGRES_PASSWORD` in `.env` does **not** change the
+  password inside an already-created PostgreSQL volume; align them first.
+
+| Command | Effect |
+|---|---|
+| `make run` | Full idempotent bootstrap + startup + verification |
+| `make stop` | Stops services, keeps persistent data |
+| `make restart` | Rebuilds/restarts the app; no corpus download or ingestion |
+| `make status` | Compose status + `/health`, `/ready`, frontend, Ollama |
+| `make logs [SERVICE=backend]` | Live service logs |
+| `make test` | Backend (pytest) + frontend (vitest) suites |
+
 Frontend (dev): `cd frontend && npm run dev` → http://127.0.0.1:5173
+
+### Dependency audit (frontend)
+
+`npm audit` initially reported 3 moderate + 3 critical vulnerabilities, all
+in **devDependencies** (`vite` 5.4.x, `vitest` 2.x and transitives `esbuild`,
+`tinypool`, `@vitest/mocker`/`vite-node`). Fixed without `--force` by upgrading
+to `vite ^6.4.6`, `vitest ^4.1.12`, `@vitejs/plugin-react ^5.2.0` (peer-compatible
+with Vite 6) and adding the explicit peer `@testing-library/dom`; the lockfile
+was regenerated (`npm install --legacy-peer-deps` works around an npm 10.9.9
+arborist bug with Vitest 4 optional peers; `npm ci` — as used by Docker —
+works from the resulting lock). Result: **0 vulnerabilities**, 53 frontend
+tests, build and lint passing. The affected packages are dev/test tooling
+only: they are not shipped in the production frontend artifact (static
+`dist/` served by nginx), and the Vite dev server binds to loopback by default.
 
 ## API usage
 
