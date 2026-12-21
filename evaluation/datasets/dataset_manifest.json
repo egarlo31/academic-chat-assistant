@@ -1,0 +1,17 @@
+{
+  "dataset_version": "1.0.0",
+  "created_at": "2026-12-21T06:07:55+00:00",
+  "corpus_version": "demo-2026-12-20.3",
+  "cases_total": 101,
+  "development": 81,
+  "heldout": 20,
+  "answerable": 84,
+  "annotation_status": {
+    "documented_review": 88,
+    "pending_validation": 13
+  },
+  "evidence_verified": 84,
+  "evidence_unverifiable": 0,
+  "validation_errors": 0,
+  "validation_warnings": 0
+}

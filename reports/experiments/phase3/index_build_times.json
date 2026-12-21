@@ -1,0 +1,38 @@
+{
+  "baseline": {
+    "chunks": 360,
+    "duration_s": 5.54
+  },
+  "clean": {
+    "chunks": 326,
+    "duration_s": 5.349
+  },
+  "section": {
+    "chunks": 407,
+    "duration_s": 6.972
+  },
+  "c500o100": {
+    "chunks": 783,
+    "duration_s": 9.597
+  },
+  "c750o150": {
+    "chunks": 512,
+    "duration_s": 7.144
+  },
+  "c1000o0": {
+    "chunks": 332,
+    "duration_s": 5.086
+  },
+  "c1000o100": {
+    "chunks": 343,
+    "duration_s": 5.817
+  },
+  "c1500o300": {
+    "chunks": 246,
+    "duration_s": 5.37
+  },
+  "c2000o400": {
+    "chunks": 181,
+    "duration_s": 4.892
+  }
+}

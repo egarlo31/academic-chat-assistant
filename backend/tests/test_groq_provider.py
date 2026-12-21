@@ -9,8 +9,9 @@ from unittest.mock import AsyncMock
 
 import httpx
 import pytest
-from pydantic import SecretStr
+from conftest import groq_response
 from groq import APIConnectionError, APIStatusError, APITimeoutError, RateLimitError
+from pydantic import SecretStr
 
 from app.config.settings import settings
 from app.llm.exceptions import (
@@ -20,7 +21,6 @@ from app.llm.exceptions import (
     LLMTimeoutError,
 )
 from app.llm.providers import groq as groq_module
-from conftest import groq_response
 
 MENSAJES = [{"role": "user", "content": "¿Qué es un puntero en C?"}]
 PETICION = httpx.Request("POST", "https://example.test/chat")

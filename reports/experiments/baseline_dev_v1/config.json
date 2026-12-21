@@ -1,0 +1,16 @@
+{
+  "dataset": "evaluation/datasets/dev.jsonl",
+  "dataset_version": "1.0.0",
+  "corpus_manifest": "data/manifests/corpus.demo.json",
+  "collection": "eval_baseline_demo_v1",
+  "index_manifest": "data/indexes/eval_baseline_demo_v1.json",
+  "postgres_url": "postgresql+psycopg_async://postgres@127.0.0.1:55433/rag_test_real",
+  "ollama_base_url": "http://127.0.0.1:11434",
+  "embedding_model": "nomic-embed-text",
+  "k_values": [
+    1,
+    3,
+    5,
+    10
+  ]
+}

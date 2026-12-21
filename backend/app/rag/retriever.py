@@ -9,7 +9,7 @@ from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.config.settings import settings
-from app.rag.exceptions import RetrievalError
+from app.rag.exceptions import IndexIncompatibilityError, RetrievalError
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +55,10 @@ class DocumentRetriever(ABC):
 
     async def close(self) -> None:
         return None
+
+    async def ping(self) -> bool:
+        """Comprobación de disponibilidad sin inferencia (readiness)."""
+        return True
 
 
 class PostgresRetriever(DocumentRetriever):
@@ -143,6 +147,45 @@ class PostgresRetriever(DocumentRetriever):
 
         chunks_recuperados.sort(key=lambda x: x.score, reverse=True)
         return chunks_recuperados
+
+    async def ping(self) -> bool:
+        from sqlalchemy import text
+
+        async with self.async_engine.connect() as connection:
+            await connection.execute(text("SELECT 1"))
+        return True
+
+    async def validate_collection_metadata(self) -> None:
+        """Rechaza la colección si sus metadatos declaran otro embedding.
+
+        Las colecciones sin metadatos (legadas) no se bloquean aquí: se
+        registran y la migración sigue requiriendo autorización.
+        """
+        from sqlalchemy import text
+
+        async with self.async_engine.connect() as connection:
+            row = (
+                await connection.execute(
+                    text(
+                        "SELECT cmetadata FROM langchain_pg_collection "
+                        "WHERE name = :name"
+                    ),
+                    {"name": self.vector_store.collection_name},
+                )
+            ).first()
+        metadata = (row[0] if row else None) or {}
+        declared_model = metadata.get("embedding_model")
+        declared_dim = metadata.get("embedding_dimension")
+        if declared_model and declared_model != settings.ollama_embedding_model:
+            raise IndexIncompatibilityError(
+                "La colección usa otro modelo de embeddings "
+                f"({declared_model!r}); reconstruya el índice."
+            )
+        if declared_dim is not None and int(declared_dim) != settings.ollama_embedding_dimension:
+            raise IndexIncompatibilityError(
+                "La colección usa otra dimensión de embeddings "
+                f"({declared_dim}); reconstruya el índice."
+            )
 
     async def close(self) -> None:
         await self.async_engine.dispose()

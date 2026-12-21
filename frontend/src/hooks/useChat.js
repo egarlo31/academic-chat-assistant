@@ -10,12 +10,13 @@ const FAILURE_REPLY =
   'No pude responder tu pregunta en este momento. Revisa que el backend esté levantado y que la API esté disponible.';
 const NOTICE_MS = 1800;
 
-function createMessage(role, content, sources = []) {
+function createMessage(role, content, sources = [], citations = []) {
   return {
     id: `${role}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
     role,
     content,
     sources,
+    citations,
   };
 }
 
@@ -44,7 +45,7 @@ function loadMessages() {
 
 function saveMessages(messages) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-100)));
   } catch {
     // El chat sigue funcionando aunque el navegador impida guardar.
   }
@@ -58,6 +59,10 @@ export function useChat() {
   const [notice, setNotice] = useState('');
   const requestRef = useRef(null);
   const noticeTimerRef = useRef(null);
+  const messagesRef = useRef([]);
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   useEffect(() => saveMessages(messages), [messages]);
 
@@ -88,9 +93,18 @@ export function useChat() {
     setMessages((previous) => [...previous, createMessage('user', trimmed)]);
 
     try {
-      const { answer, sources } = await askAssistant(trimmed, { signal: controller.signal });
+      const history = messagesRef.current
+        .filter((m) => m.content !== GREETING && m.content !== FAILURE_REPLY)
+        .map((m) => ({ role: m.role, content: m.content }));
+      const { answer, sources, citations } = await askAssistant(trimmed, {
+        signal: controller.signal,
+        history,
+      });
       if (controller.signal.aborted) return;
-      setMessages((previous) => [...previous, createMessage('assistant', answer, sources)]);
+      setMessages((previous) => [
+        ...previous,
+        createMessage('assistant', answer, sources, citations),
+      ]);
     } catch (err) {
       if (controller.signal.aborted) return;
       setError(err.message || 'Ocurrió un error inesperado.');

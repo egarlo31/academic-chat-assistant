@@ -52,9 +52,8 @@ def check_engine_creation() -> str:
 
 
 def check_startup_with_real_retriever() -> tuple[str, str]:
-    from fastapi.testclient import TestClient
-
     import main
+    from fastapi.testclient import TestClient
 
     log_stream = io.StringIO()
     handler = logging.StreamHandler(log_stream)
@@ -73,9 +72,8 @@ def check_startup_with_real_retriever() -> tuple[str, str]:
 
 
 def check_startup_with_failing_retriever() -> str:
-    from fastapi.testclient import TestClient
-
     import main
+    from fastapi.testclient import TestClient
 
     class BoomRetriever:
         def __init__(self, *args: object, **kwargs: object) -> None:

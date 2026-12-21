@@ -1,0 +1,66 @@
+[project]
+name = "academic-chat-assistant"
+version = "0.1.0"
+description = "Academic C programming assistant with RAG, FastAPI and a React frontend"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "python-dotenv",
+    "pydantic",
+    "pydantic-settings",
+    "groq",
+    "langchain",
+    "langchain-core",
+    "langchain-community",
+    "langchain-text-splitters",
+    "langchain-postgres",
+    "langchain-ollama",
+    "sqlalchemy",
+    "psycopg[binary]",
+    "asyncpg",
+    "pgvector",
+    "pypdf",
+    "beautifulsoup4",
+    "lxml",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "httpx",
+    "ruff",
+    "pip-audit>=2.10.1",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.ruff.lint.per-file-ignores]
+# Scripts ejecutables: ajustan sys.path antes de importar el paquete `app`.
+"backend/scripts/ingesta.py" = ["E402"]
+"backend/scripts/prueba_servicio.py" = ["E402"]
+"backend/scripts/test_connection.py" = ["E402"]
+"prueba_servicio.py" = ["E402"]
+"scripts/fetch_demo_corpus.py" = ["E402"]
+"evaluation/dataset/build_demo_dataset.py" = ["E402"]
+"evaluation/runners/generation_eval.py" = ["E402"]
+"evaluation/runners/optimization_eval.py" = ["E402"]
+"evaluation/runners/candidate_recall.py" = ["E402"]
+"evaluation/runners/context_expansion.py" = ["E402"]
+"evaluation/runners/retrieval_eval.py" = ["E402"]
+
+[tool.ruff.format]
+quote-style = "double"

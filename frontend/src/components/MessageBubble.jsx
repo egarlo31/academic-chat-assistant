@@ -1,7 +1,12 @@
 import { sanitizeUrl } from '../utils/markdown';
 import MarkdownRenderer from './MarkdownRenderer';
 
-function SourceList({ sources }) {
+function isExternalUrl(url) {
+  return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+}
+
+function SourceList({ sources, citations = [] }) {
+  const byNumber = new Map(citations.map((c) => [c.n, c]));
   return (
     <div className="message-sources">
       <p>Fuentes consultadas</p>
@@ -9,14 +14,17 @@ function SourceList({ sources }) {
         {sources.map((source, index) => {
           const href = sanitizeUrl(source.url);
           const title = source.title || source.url;
+          const citation = byNumber.get(index + 1);
+          const label = citation ? `[${citation.n}] ${title}` : title;
+          // Las rutas locales del corpus no son enlaces navegables.
           return (
             <li key={`${source.url}-${index}`}>
-              {href ? (
+              {href && isExternalUrl(href) ? (
                 <a href={href} target="_blank" rel="noopener noreferrer">
-                  {title}
+                  {label}
                 </a>
               ) : (
-                title
+                label
               )}
             </li>
           );
@@ -41,7 +49,9 @@ export default function MessageBubble({ message, onCopy }) {
           ) : (
             <MarkdownRenderer content={message.content} />
           )}
-          {!isUser && message.sources?.length > 0 && <SourceList sources={message.sources} />}
+          {!isUser && message.sources?.length > 0 && (
+            <SourceList sources={message.sources} citations={message.citations || []} />
+          )}
         </div>
 
         {!isUser && (

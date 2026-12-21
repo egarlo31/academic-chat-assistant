@@ -1,0 +1,152 @@
+{
+  "E0-dense": {
+    "n": 64,
+    "recall": {
+      "1": 0.2891,
+      "3": 0.3828,
+      "5": 0.5078,
+      "10": 0.6172,
+      "20": 0.7031,
+      "50": 0.7656
+    },
+    "hit": {
+      "1": 0.2969,
+      "3": 0.3906,
+      "5": 0.5156,
+      "10": 0.625,
+      "20": 0.7031,
+      "50": 0.7656
+    },
+    "mrr": 0.38,
+    "mrr_at_50": 0.38,
+    "cases_with_relevant_in_pool": 49,
+    "ideal_reranker_ceiling": {
+      "note": "Cota teórica si el pool se ordenara perfectamente; no es alcanzable automáticamente.",
+      "hit_at_3": 0.7656,
+      "mrr": 0.7656,
+      "recall": {
+        "1": 0.75,
+        "3": 0.7656,
+        "5": 0.7656,
+        "10": 0.7656,
+        "20": 0.7656,
+        "50": 0.7656
+      }
+    },
+    "rank_distribution": {
+      "1": 19,
+      "2-3": 6,
+      "4-5": 8,
+      "6-10": 7,
+      "11-20": 5,
+      "21-50": 4,
+      "absent": 15
+    },
+    "latency_p50_ms": 23.758,
+    "latency_p95_ms": 36.0,
+    "failure_breakdown_top3_miss": {
+      "rerankable_in_pool": 24,
+      "absent_from_pool": 15
+    }
+  },
+  "RRF10": {
+    "n": 64,
+    "recall": {
+      "1": 0.2578,
+      "3": 0.4844,
+      "5": 0.5781,
+      "10": 0.625,
+      "20": 0.7109,
+      "50": 0.7812
+    },
+    "hit": {
+      "1": 0.2656,
+      "3": 0.4844,
+      "5": 0.5781,
+      "10": 0.625,
+      "20": 0.7188,
+      "50": 0.7812
+    },
+    "mrr": 0.4025,
+    "mrr_at_50": 0.4025,
+    "cases_with_relevant_in_pool": 50,
+    "ideal_reranker_ceiling": {
+      "note": "Cota teórica si el pool se ordenara perfectamente; no es alcanzable automáticamente.",
+      "hit_at_3": 0.7812,
+      "mrr": 0.7812,
+      "recall": {
+        "1": 0.7656,
+        "3": 0.7812,
+        "5": 0.7812,
+        "10": 0.7812,
+        "20": 0.7812,
+        "50": 0.7812
+      }
+    },
+    "rank_distribution": {
+      "1": 17,
+      "2-3": 14,
+      "4-5": 6,
+      "6-10": 3,
+      "11-20": 6,
+      "21-50": 4,
+      "absent": 14
+    },
+    "latency_p50_ms": 24.314,
+    "latency_p95_ms": 36.578,
+    "failure_breakdown_top3_miss": {
+      "rerankable_in_pool": 19,
+      "absent_from_pool": 14
+    }
+  },
+  "RRF60": {
+    "n": 64,
+    "recall": {
+      "1": 0.2734,
+      "3": 0.4688,
+      "5": 0.5469,
+      "10": 0.6562,
+      "20": 0.7266,
+      "50": 0.7812
+    },
+    "hit": {
+      "1": 0.2812,
+      "3": 0.4688,
+      "5": 0.5469,
+      "10": 0.6562,
+      "20": 0.7344,
+      "50": 0.7812
+    },
+    "mrr": 0.4113,
+    "mrr_at_50": 0.4113,
+    "cases_with_relevant_in_pool": 50,
+    "ideal_reranker_ceiling": {
+      "note": "Cota teórica si el pool se ordenara perfectamente; no es alcanzable automáticamente.",
+      "hit_at_3": 0.7812,
+      "mrr": 0.7812,
+      "recall": {
+        "1": 0.7656,
+        "3": 0.7812,
+        "5": 0.7812,
+        "10": 0.7812,
+        "20": 0.7812,
+        "50": 0.7812
+      }
+    },
+    "rank_distribution": {
+      "1": 18,
+      "2-3": 12,
+      "4-5": 5,
+      "6-10": 7,
+      "11-20": 5,
+      "21-50": 3,
+      "absent": 14
+    },
+    "latency_p50_ms": 24.314,
+    "latency_p95_ms": 36.578,
+    "failure_breakdown_top3_miss": {
+      "rerankable_in_pool": 20,
+      "absent_from_pool": 14
+    }
+  }
+}

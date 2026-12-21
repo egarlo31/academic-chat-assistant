@@ -20,7 +20,8 @@ Thumbs.db
 
 # Entornos virtuales y datos
 tutor_env/
-data/
+data/*
+!data/manifests/
 *.pdf
 
 # Node y frontend
@@ -34,3 +35,6 @@ pnpm-debug.log*
 
 # Logs
 *.log
+
+# Modelos de experimentos descargados (hash en docs/evaluation/RERANKER_RESULTS_3_2.md)
+models/

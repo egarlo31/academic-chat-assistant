@@ -10,7 +10,7 @@ from app.llm.exceptions import (
     LLMTimeoutError,
 )
 from app.rag.exceptions import RetrievalError
-from app.schemas.chat import ChatRequest, ChatResponse, SourceOut
+from app.schemas.chat import ChatRequest, ChatResponse, CitationOut, SourceOut
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1", tags=["chat"])
@@ -38,7 +38,7 @@ async def chat(
 ) -> ChatResponse:
     """Responde la pregunta del estudiante e incluye las fuentes consultadas."""
     try:
-        result = await service.ask(payload.message)
+        result = await service.ask(payload.message, history=payload.history)
     except LLMRateLimitError as exc:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -73,5 +73,15 @@ async def chat(
         sources=[
             SourceOut(title=chunk.title, url=chunk.source_url, score=chunk.score)
             for chunk in result.sources
+        ],
+        citations=[
+            CitationOut(
+                n=citation.n,
+                chunk_id=citation.chunk_id,
+                title=citation.title,
+                url=citation.url,
+                score=citation.score,
+            )
+            for citation in result.citations
         ],
     )

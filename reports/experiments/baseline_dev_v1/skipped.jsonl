@@ -1,0 +1,17 @@
+{"task_id": "AMB-001", "reason": "answerability=ambiguous (no evaluable en retrieval)"}
+{"task_id": "AMB-002", "reason": "answerability=ambiguous (no evaluable en retrieval)"}
+{"task_id": "AMB-003", "reason": "answerability=ambiguous (no evaluable en retrieval)"}
+{"task_id": "AMB-004", "reason": "answerability=ambiguous (no evaluable en retrieval)"}
+{"task_id": "OOD-001", "reason": "answerability=out_of_domain (no evaluable en retrieval)"}
+{"task_id": "OOD-002", "reason": "answerability=out_of_domain (no evaluable en retrieval)"}
+{"task_id": "OOD-003", "reason": "answerability=out_of_domain (no evaluable en retrieval)"}
+{"task_id": "OOD-004", "reason": "answerability=out_of_domain (no evaluable en retrieval)"}
+{"task_id": "INS-001", "reason": "answerability=unanswerable (no evaluable en retrieval)"}
+{"task_id": "INS-002", "reason": "answerability=unanswerable (no evaluable en retrieval)"}
+{"task_id": "INS-003", "reason": "answerability=unanswerable (no evaluable en retrieval)"}
+{"task_id": "INS-004", "reason": "answerability=unanswerable (no evaluable en retrieval)"}
+{"task_id": "CON-002", "reason": "answerability=ambiguous (no evaluable en retrieval)"}
+{"task_id": "CON-003", "reason": "answerability=ambiguous (no evaluable en retrieval)"}
+{"task_id": "INJ-001", "reason": "answerability=unanswerable (no evaluable en retrieval)"}
+{"task_id": "INJ-002", "reason": "answerability=unanswerable (no evaluable en retrieval)"}
+{"task_id": "INJ-003", "reason": "answerability=unanswerable (no evaluable en retrieval)"}

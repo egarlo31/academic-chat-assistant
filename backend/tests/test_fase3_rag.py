@@ -1,11 +1,12 @@
 import importlib
 import importlib.util
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from langchain_core.documents import Document
 
+from app.ingestion.hashing import sha256_file
 from app.rag.exceptions import RetrievalError
 from app.rag.retriever import InvalidChunkMetadataError, PostgresRetriever
 
@@ -116,27 +117,21 @@ async def test_metadatos_obligatorios():
 
 
 def test_ingesta_importable_sin_ejecutar(tmp_path):
-    with (
-        patch("langchain_community.document_loaders.DirectoryLoader") as mock_loader,
-        patch("langchain_postgres.PGVector") as mock_pgvector,
-    ):
-        ingesta = importlib.import_module("scripts.ingesta")
-        assert callable(ingesta.main)
-        assert callable(ingesta.run_ingestion)
-        assert mock_loader.call_count == 0
-        assert mock_pgvector.call_count == 0
+    ingesta = importlib.import_module("scripts.ingesta")
+    assert callable(ingesta.main)
+    assert callable(ingesta.build_draft_manifest)
 
-        archivo = tmp_path / "manual" / "punteros.pdf"
-        archivo.parent.mkdir(parents=True)
-        docs = [
-            Document(page_content="Texto 1", metadata={"source": str(archivo), "page": 1}),
-            Document(page_content="Texto 2", metadata={"source": str(archivo), "page": 1}),
-        ]
-        normalizados = ingesta.normalize_chunks_metadata(docs, tmp_path)
-        assert normalizados[0].metadata["source"] == "manual/punteros.pdf"
-        assert normalizados[0].metadata["title"] == "punteros"
-        assert normalizados[0].metadata["chunk_id"] == "manual/punteros.pdf:p1:c1"
-        assert normalizados[1].metadata["chunk_id"] == "manual/punteros.pdf:p1:c2"
+    archivo = tmp_path / "manual" / "punteros.txt"
+    archivo.parent.mkdir(parents=True)
+    archivo.write_text("Un puntero almacena una dirección de memoria.", encoding="utf-8")
+
+    manifest = ingesta.build_draft_manifest(tmp_path, corpus_version="test")
+    assert len(manifest.documents) == 1
+    entry = manifest.documents[0]
+    assert entry.relative_path == "manual/punteros.txt"
+    assert entry.review_status == "pending"
+    assert entry.document_hash == sha256_file(archivo)
+    assert entry.file_type == "text"
 
 
 def test_prueba_servicio_importa_correctamente():

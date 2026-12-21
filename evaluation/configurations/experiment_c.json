@@ -1,0 +1,33 @@
+{
+  "experiment_id": "C",
+  "name": "RAG optimizado (Fase 3)",
+  "description": "Configuración a seleccionar con evidencia del split de desarrollo en la Fase 3. No ejecutar todavía.",
+  "status": "planned_phase_3",
+  "retrieval": {
+    "enabled": true,
+    "collection": null,
+    "top_k": null,
+    "chunking_configuration": null,
+    "embedding_model": null,
+    "embedding_dimension": null,
+    "index_version": null,
+    "distance": null,
+    "filters": null,
+    "min_score": null,
+    "reranking": null
+  },
+  "generation": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "temperature": 0.2,
+    "max_tokens": 800
+  },
+  "judge": {
+    "enabled": false,
+    "reason": "Pendiente de autorización de gasto y validación."
+  },
+  "execution": {
+    "authorized": false,
+    "reason": "La Fase 3 no ha comenzado; esta configuración se completa con los resultados experimentales."
+  }
+}

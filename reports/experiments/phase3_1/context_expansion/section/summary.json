@@ -1,0 +1,59 @@
+{
+  "index": {
+    "name": "section",
+    "collection": "p3_section_1000_200",
+    "chunk_size": 1000,
+    "chunk_overlap": 200,
+    "section_aware": true,
+    "clean_boilerplate": false
+  },
+  "n": 64,
+  "context_budget_chars": 3000,
+  "strategies": {
+    "baseline": {
+      "evidence_coverage": 0.2969,
+      "hit_context": 0.3594,
+      "tokens": 506.5625,
+      "chunks": 3.0,
+      "unique_documents": 1.5312,
+      "redundancy": 0.0,
+      "added_chunks": 0.0,
+      "added_tokens": 0.0,
+      "expansion_ms": 0.0
+    },
+    "neighbor_pm1": {
+      "evidence_coverage": 0.4062,
+      "hit_context": 0.4375,
+      "tokens": 696.4375,
+      "chunks": 4.5,
+      "unique_documents": 1.5312,
+      "redundancy": 0.0,
+      "added_chunks": 1.5,
+      "added_tokens": 189.875,
+      "expansion_ms": 0.0809
+    },
+    "neighbor_pm2": {
+      "evidence_coverage": 0.3672,
+      "hit_context": 0.4062,
+      "tokens": 706.3281,
+      "chunks": 4.7812,
+      "unique_documents": 1.5312,
+      "redundancy": 0.0,
+      "added_chunks": 1.7812,
+      "added_tokens": 199.7656,
+      "expansion_ms": 0.0644
+    },
+    "parent_section": {
+      "evidence_coverage": 0.2578,
+      "hit_context": 0.2812,
+      "tokens": 667.2656,
+      "chunks": 3.6562,
+      "unique_documents": 1.1562,
+      "redundancy": 0.0,
+      "added_chunks": 2.0938,
+      "added_tokens": 160.7031,
+      "expansion_ms": 0.0677
+    }
+  },
+  "retrieval_ms_mean": 21.8831
+}

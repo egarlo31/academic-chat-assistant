@@ -1,0 +1,29 @@
+{
+  "experiment_id": "A",
+  "name": "LLM sin RAG",
+  "description": "Mismo modelo generativo y mismas preguntas, sin contexto documental recuperado.",
+  "status": "prepared_not_executed",
+  "retrieval": {
+    "enabled": false,
+    "collection": null,
+    "top_k": 0,
+    "chunking_configuration": null,
+    "embedding_model": null,
+    "embedding_dimension": null,
+    "index_version": null
+  },
+  "generation": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "temperature": 0.2,
+    "max_tokens": 800
+  },
+  "judge": {
+    "enabled": false,
+    "reason": "LLM-as-a-Judge requiere autorización de gasto y validación de concordancia."
+  },
+  "execution": {
+    "authorized": false,
+    "reason": "No se autorizan llamadas facturables en esta fase."
+  }
+}

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from conftest import FakeLLMProvider, FakeRetriever
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -18,7 +19,6 @@ from app.llm.exceptions import (
 from app.rag.exceptions import RetrievalError
 from app.rag.retriever import RetrievedChunk
 from app.routes.chat import router
-from conftest import FakeLLMProvider, FakeRetriever
 
 URL = "/api/v1/chat"
 PREGUNTA = {"message": "¿Qué es un puntero en C?"}
@@ -57,14 +57,18 @@ def test_respuesta_con_answer_y_sources(sample_chunks: list[RetrievedChunk]) -> 
     }
 
 
-# CP-API-002
-def test_respuesta_sin_resultados_devuelve_sources_vacio() -> None:
-    client = crear_cliente(retriever=FakeRetriever(chunks=[]))
+# CP-API-002 (actualizado Fase 7: sin evidencia se abstiene, sin llamar al LLM)
+def test_respuesta_sin_resultados_se_abstiene() -> None:
+    llm = FakeLLMProvider()
+    client = crear_cliente(llm=llm, retriever=FakeRetriever(chunks=[]))
 
     response = client.post(URL, json=PREGUNTA)
 
     assert response.status_code == 200
-    assert response.json() == {"answer": "respuesta simulada", "sources": []}
+    body = response.json()
+    assert body["sources"] == [] and body["citations"] == []
+    assert "documentación consultada no cubre" in body["answer"]
+    assert llm.calls == []
 
 
 # CP-API-003
@@ -120,9 +124,15 @@ def test_mensaje_invalido_devuelve_422(mensaje: str) -> None:
     ids=["CP-API-006", "CP-API-007", "CP-API-008", "CP-API-010"],
 )
 def test_errores_del_llm_se_mapean_a_http(
-    error: type[Exception], codigo: int, detalle: str
+    error: type[Exception],
+    codigo: int,
+    detalle: str,
+    sample_chunks: list[RetrievedChunk],
 ) -> None:
-    client = crear_cliente(llm=FakeLLMProvider(error=error("secreto interno")))
+    client = crear_cliente(
+        llm=FakeLLMProvider(error=error("secreto interno")),
+        retriever=FakeRetriever(chunks=sample_chunks),
+    )
 
     response = client.post(URL, json=PREGUNTA)
 
@@ -151,7 +161,7 @@ def test_contrato_de_la_respuesta(sample_chunks: list[RetrievedChunk]) -> None:
 
     body = client.post(URL, json=PREGUNTA).json()
 
-    assert set(body) == {"answer", "sources"}
+    assert set(body) == {"answer", "sources", "citations"}
     assert isinstance(body["answer"], str)
     assert isinstance(body["sources"], list)
     assert len(body["sources"]) == len(sample_chunks)
