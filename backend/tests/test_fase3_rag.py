@@ -15,7 +15,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 def _build_mocked_retriever() -> PostgresRetriever:
     with (
-        patch("app.rag.retriever.OllamaEmbeddings"),
+        patch("app.rag.retriever.build_embedding_provider"),
         patch("app.rag.retriever.create_async_engine"),
         patch("app.rag.retriever.PGVector"),
     ):

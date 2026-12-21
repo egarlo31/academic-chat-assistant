@@ -129,6 +129,15 @@ The diagram represents logical dependencies rather than independently deployed s
 
 The MVP will use the Groq adapter for inference. Local inference will remain a supported architectural extension.
 
+> **Current deployment (2026-12-21):** the system ships as Docker containers —
+> Nginx frontend, FastAPI backend, PostgreSQL/pgvector, and a one-shot
+> `ingest` service that must complete before the backend starts. Embeddings
+> are served in-container by the Hugging Face ONNX provider
+> (`nomic-ai/nomic-embed-text-v1.5`, pinned revision, persistent cache
+> volume); Ollama is now an optional historical provider only. See
+> `DEPLOYMENT_DOCKER.md` for the container architecture, startup sequence,
+> volumes and the Mermaid diagrams of record.
+
 ## 3. Main Components
 
 ### 3.1 Presentation Layer

@@ -508,7 +508,7 @@ Toda fase se considera terminada cuando:
 | D4 | Versión de Python de referencia | 3.12 (disponible aquí) / 3.13 (documentada) / 3.14 | 3.12 o 3.13 soportada oficialmente por las dependencias; declarar una sola |
 | D5 | Judge de evaluación | Groq GPT-OSS-120B / otro modelo / solo humano | Empezar con reglas + muestra humana; añadir judge con rúbrica validada |
 | D6 | Presupuesto de experimentos Groq | Número de ejecuciones y límite de gasto | Autorizar un piloto acotado antes de la campaña de 100 casos × 3 experimentos |
-| D7 | Ollama en Docker | (a) Servicio en compose; (b) host local por defecto con perfil opcional | (b): aprovecha hardware local y evita descargas enormes en CI |
+| D7 | Ollama en Docker | (a) Servicio en compose; (b) host local por defecto con perfil opcional | (b): aprovecha hardware local y evita descargas enormes en CI — **superada el 2026-12-21**: despliegue Docker-only con embeddings Hugging Face ONNX en contenedor (ver `docs/architecture/DEPLOYMENT_DOCKER.md`); Ollama queda como proveedor opcional histórico |
 | D8 | Licencia del proyecto | MIT / Apache-2.0 / GPL / decidir después | Decidir antes de publicar; si no, documentar como pendiente |
 | D9 | Eliminación de artefactos versionados y scripts duplicados | Sí / conservar | Sí, con `git rm --cached` (no borra el archivo local) |
 | D10 | Sustitución de embeddings | Mantener nomic / evaluar alternativas | Solo tras F2/F3 con evidencia; no sustituir ahora |

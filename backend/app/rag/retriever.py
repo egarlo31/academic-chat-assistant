@@ -2,13 +2,13 @@ import logging
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional
 
-from langchain_ollama import OllamaEmbeddings
 from langchain_postgres import PGVector
 from pydantic import BaseModel, ValidationError, field_validator, model_validator
 from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.config.settings import settings
+from app.rag.embeddings import build_embedding_provider
 from app.rag.exceptions import IndexIncompatibilityError, RetrievalError
 
 logger = logging.getLogger(__name__)
@@ -68,6 +68,8 @@ class PostgresRetriever(DocumentRetriever):
         collection_name: Optional[str] = None,
         ollama_base_url: Optional[str] = None,
         embedding_model: Optional[str] = None,
+        provider: Optional[str] = None,
+        embedder: Any = None,
     ):
         db_url: str | URL
         if connection_string:
@@ -82,17 +84,25 @@ class PostgresRetriever(DocumentRetriever):
                 database=settings.postgres_db,
             )
 
-        self.embedder = OllamaEmbeddings(
-            model=embedding_model or settings.ollama_embedding_model,
-            base_url=ollama_base_url or settings.ollama_base_url,
-        )
+        if embedder is not None:
+            self.embedder = embedder
+        elif embedding_model is not None and provider is None:
+            # Compatibilidad: llamadas históricas que pasaban el modelo
+            # Ollama resuelven al proveedor Ollama con ese modelo.
+            self.embedder = build_embedding_provider(
+                provider="ollama", model=embedding_model, ollama_base_url=ollama_base_url
+            )
+        else:
+            self.embedder = build_embedding_provider(
+                provider=provider, ollama_base_url=ollama_base_url
+            )
         self.async_engine = create_async_engine(
             db_url,
             connect_args={"connect_timeout": 5},
         )
         self.vector_store = PGVector(
             embeddings=self.embedder,
-            collection_name=collection_name or settings.pg_vector_collection,
+            collection_name=collection_name or settings.resolve_collection_name(),
             connection=self.async_engine,
             use_jsonb=True,
         )
@@ -113,7 +123,7 @@ class PostgresRetriever(DocumentRetriever):
                 query, **search_kwargs
             )
         except Exception as exc:
-            logger.exception("Fallo en la recuperación documental (Ollama/PostgreSQL)")
+            logger.exception("Fallo en la recuperación documental (embeddings/PostgreSQL)")
             raise RetrievalError(
                 "No se pudo completar la búsqueda en la base documental."
             ) from exc
@@ -176,12 +186,15 @@ class PostgresRetriever(DocumentRetriever):
         metadata = (row[0] if row else None) or {}
         declared_model = metadata.get("embedding_model")
         declared_dim = metadata.get("embedding_dimension")
-        if declared_model and declared_model != settings.ollama_embedding_model:
+        expected_model = getattr(self.embedder, "model_id", settings.effective_embedding_model)
+        expected_dim = getattr(self.embedder, "dimension", settings.effective_embedding_dimension)
+        if declared_model and declared_model != expected_model:
             raise IndexIncompatibilityError(
                 "La colección usa otro modelo de embeddings "
-                f"({declared_model!r}); reconstruya el índice."
+                f"({declared_model!r} != {expected_model!r}); reconstruya el índice "
+                "en una colección nueva."
             )
-        if declared_dim is not None and int(declared_dim) != settings.ollama_embedding_dimension:
+        if declared_dim is not None and int(declared_dim) != int(expected_dim):
             raise IndexIncompatibilityError(
                 "La colección usa otra dimensión de embeddings "
                 f"({declared_dim}); reconstruya el índice."

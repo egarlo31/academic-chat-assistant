@@ -28,12 +28,9 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from langchain_ollama import OllamaEmbeddings
-
 from app.config.settings import (
-    OLLAMA_BASE_URL,
-    OLLAMA_EMBEDDING_DIMENSION,
-    OLLAMA_EMBEDDING_MODEL,
+    EMBEDDING_DIMENSION,
+    EMBEDDING_MODEL,
     PG_VECTOR_COLLECTION,
     get_database_url_sync,
 )
@@ -44,10 +41,19 @@ from app.ingestion.loader import SUPPORTED_EXTENSIONS, detect_file_type
 from app.ingestion.manifest import load_manifest, save_manifest
 from app.ingestion.models import CorpusManifest, DocumentManifestEntry, IngestionStats
 from app.ingestion.pipeline import PIPELINE_VERSION, IngestionPipeline
+from app.rag.embeddings import build_embedding_provider
 
 logger = logging.getLogger("ingesta")
 
-DATA_DIR = BACKEND_DIR.parent / "data"
+# Host: data/ cuelga de la raíz del repo. Contenedor Docker: vive en /app/data.
+DATA_DIR = next(
+    (
+        candidate
+        for candidate in (BACKEND_DIR.parent / "data", BACKEND_DIR / "data")
+        if (candidate / "manifests").is_dir()
+    ),
+    BACKEND_DIR.parent / "data",
+)
 DEFAULT_MANIFEST = DATA_DIR / "manifests" / "corpus.json"
 
 
@@ -184,8 +190,8 @@ def main(argv: list[str] | None = None) -> int:
     index_version = compute_index_version(
         corpus_version=manifest.corpus_version,
         chunking_configuration=configuration,
-        embedding_model=OLLAMA_EMBEDDING_MODEL,
-        embedding_dimension=OLLAMA_EMBEDDING_DIMENSION,
+        embedding_model=EMBEDDING_MODEL,
+        embedding_dimension=EMBEDDING_DIMENSION,
         pipeline_version=PIPELINE_VERSION,
     )
     collection_name = (
@@ -202,24 +208,23 @@ def main(argv: list[str] | None = None) -> int:
         DATA_DIR / "indexes" / f"{collection_name}.json"
     )
 
-    embedder = OllamaEmbeddings(
-        model=OLLAMA_EMBEDDING_MODEL,
-        base_url=OLLAMA_BASE_URL,
-    )
+    embedder = build_embedding_provider()
+    if hasattr(embedder, "validate"):
+        embedder.validate()
     if args.dry_run:
         # Dry-run no debe tocar la base ni exigir configuración de PostgreSQL.
         index: object = SimpleNamespace(
             collection_name=collection_name,
-            embedding_model=OLLAMA_EMBEDDING_MODEL,
-            embedding_dimension=OLLAMA_EMBEDDING_DIMENSION,
+            embedding_model=EMBEDDING_MODEL,
+            embedding_dimension=EMBEDDING_DIMENSION,
         )
     else:
         index = PostgresVectorIndex(
             connection=get_database_url_sync(),
             collection_name=collection_name,
             embedding_function=embedder,
-            embedding_model=OLLAMA_EMBEDDING_MODEL,
-            embedding_dimension=OLLAMA_EMBEDDING_DIMENSION,
+            embedding_model=EMBEDDING_MODEL,
+            embedding_dimension=EMBEDDING_DIMENSION,
             chunking_configuration=configuration,
             pipeline_version=PIPELINE_VERSION,
         )

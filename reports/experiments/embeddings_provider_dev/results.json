@@ -1,0 +1,45 @@
+{
+  "dataset": "dev",
+  "n_answerable": 64,
+  "configs": [
+    {
+      "name": "ollama_nomic",
+      "provider": "ollama",
+      "collection": "tutor_c",
+      "chunks": 360,
+      "dense": {
+        "n": 64,
+        "hit@3": 0.3906,
+        "recall@5": 0.5078,
+        "mrr": 0.38
+      },
+      "rrf10": {
+        "n": 64,
+        "hit@3": 0.4844,
+        "recall@5": 0.5781,
+        "mrr": 0.4025
+      },
+      "dense_p95_ms": 43.9
+    },
+    {
+      "name": "hf_nomic_v15_onnx",
+      "provider": "huggingface",
+      "collection": "tutor_c_hf_v15",
+      "chunks": 360,
+      "dense": {
+        "n": 64,
+        "hit@3": 0.4062,
+        "recall@5": 0.4922,
+        "mrr": 0.3705
+      },
+      "rrf10": {
+        "n": 64,
+        "hit@3": 0.4531,
+        "recall@5": 0.5234,
+        "mrr": 0.4156
+      },
+      "dense_p95_ms": 28.3
+    }
+  ],
+  "note": "Held-out no utilizado; RRF(10) y chunking (1000/200) constantes."
+}

@@ -138,10 +138,10 @@ Se registra en `langchain_pg_collection.cmetadata` y en `data/indexes/<colecció
   "corpus_version": "...",
   "document_versions": {"document_id": "versión o null"},
   "chunking_configuration": "recursive-character|size=1000|overlap=200|version=1",
-  "embedding_model": "nomic-embed-text",
+  "embedding_model": "nomic-ai/nomic-embed-text-v1.5@e9b6763023c676ca8431644204f50c2b100d9aab",
   "embedding_dimension": 768,
   "pipeline_version": "1.0.0",
-  "collection_name": "tutor_c",
+  "collection_name": "tutor_c_hf_v15",
   "created_at": "...",
   "document_count": 0,
   "chunk_count": 0
@@ -153,7 +153,11 @@ Reglas:
 - Una colección solo admite una configuración. Si los metadatos no coinciden → `IndexCompatibilityError`.
 - Una colección legada con datos y sin metadatos se rechaza; no se modifica.
 - `--rebuild` usa `<colección>__<index_version>` y no elimina la original.
-- Cambiar el modelo de embeddings exige un índice nuevo.
+- Cambiar el modelo de embeddings exige un índice nuevo. El proveedor por
+  defecto es Hugging Face ONNX (`nomic-embed-text-v1.5`, revisión fijada);
+  la colección histórica `tutor_c` (Ollama) se conserva intacta y la nueva
+  vive en `tutor_c_hf_v15`. En Docker, este pipeline lo ejecuta el servicio
+  `ingest` antes de que arranque el backend (ver `DEPLOYMENT_DOCKER.md`).
 
 ## 8. Semántica de idempotencia
 
@@ -216,14 +220,14 @@ uv run python backend/scripts/ingesta.py --clean-boilerplate
 | `backend/tests/test_ingestion_unit.py` | IDs, metadatos, manifiestos, duplicados, rutas, repetición, actualización, borrado, fallos parciales, dry-run, versión de índice |
 | `backend/tests/integration/test_ingestion_postgres.py` | PostgreSQL/pgvector real: repetición, actualización, poda, incompatibilidad, rebuild, corpus demo |
 | `pytest -m integration` | Requiere `TEST_POSTGRES_URL` |
-| `pytest -m ollama` | Requiere Ollama y el modelo de embeddings |
+| `pytest -m ollama` | Solo proveedor histórico Ollama (opcional); el despliegue por defecto usa HF ONNX en Docker |
 
 ## 12. Limitaciones y trabajo futuro
 
 - `section` solo se extrae con `--section-aware` (HTML por encabezados); el modo por defecto lo deja en `null` para preservar la línea base.
 - Los offsets son por segmento, no globales al documento.
 - El retriever no valida todavía `cmetadata` del índice al consultar (Fase 8).
-- La colección histórica `tutor_c` no está disponible; los datos legados requieren rebuild autorizado.
+- La colección histórica `tutor_c` (Ollama) se conserva sin tocar; la activa por defecto con el proveedor HF es `tutor_c_hf_v15`. Los datos legados adicionales requieren rebuild autorizado.
 - **Dimensión de embeddings por proceso:** `PGVector` reutiliza la definición de tabla de la primera instanciación del proceso. No deben mezclarse dimensiones (p. ej. 8 y 768) en el mismo proceso; las pruebas reales usan una base y un proceso separados. En producción hay una sola dimensión configurada.
 - El corpus de demostración tiene 10 documentos y no cubre toda la biblioteca estándar ni el texto normativo ISO C.
 - La optimización de chunking/retrieval corresponde a la Fase 3.

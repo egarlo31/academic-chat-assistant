@@ -12,9 +12,11 @@ licensed corpus of official C documentation, with verifiable citations.
 
 ## Features
 
-- **Hybrid retrieval (frozen final configuration):** dense search
-  (`nomic-embed-text`, 768d) over PostgreSQL/pgvector fused with BM25 via
-  Reciprocal Rank Fusion (k=10, candidate pool 50, final top-k 3).
+- **Hybrid retrieval (frozen final configuration):** dense search over
+  PostgreSQL/pgvector fused with BM25 via Reciprocal Rank Fusion
+  (k=10, candidate pool 50, final top-k 3). Default embedding provider:
+  Hugging Face `nomic-ai/nomic-embed-text-v1.5` (ONNX, CPU, 768d, pinned
+  revision) running **inside Docker** — no host services needed.
 - **Verifiable citations:** context chunks are numbered `[1..n]`; invented
   citations are stripped post-generation and only validated ones are returned.
 - **Conversational context:** optional `history` with message/character budgets
@@ -25,8 +27,9 @@ licensed corpus of official C documentation, with verifiable citations.
   upserts, pruning, index-version validation, license-checked demo corpus.
 - **Operability:** `/health` (liveness), `/ready` (readiness), request IDs,
   secret-redacted logs, optional CORS and rate limiting.
-- **Deployment:** `docker-compose` (PostgreSQL/pgvector + backend + frontend),
-  GitHub Actions CI, `Makefile` (`setup`, `start`, `ingest`, `test`, `lint`).
+- **Deployment:** Docker-only with `docker compose up -d --build`
+  (PostgreSQL/pgvector + one-shot ingest service + backend + frontend);
+  GitHub Actions CI; `Makefile` kept as an optional development helper.
 
 ```mermaid
 flowchart LR
@@ -34,8 +37,8 @@ flowchart LR
     FE -->|POST /api/v1/chat| API[FastAPI]
     API --> CS[ChatService]
     CS --> HR[HybridRetriever<br/>dense + BM25, RRF k=10]
-    HR --> PG[(PostgreSQL + pgvector<br/>eval_baseline_demo_v1)]
-    HR --> OL[Ollama embeddings<br/>nomic-embed-text]
+    HR --> PG[(PostgreSQL + pgvector<br/>tutor_c_hf_v15)]
+    HR --> EM[HF embeddings ONNX<br/>nomic-embed-text-v1.5]
     CS --> CB[ContextBuilder<br/>numbered, delimited]
     CB --> LLM[Groq provider]
     LLM --> VAL[Citation validator]
@@ -44,52 +47,77 @@ flowchart LR
 
 ## Technology stack
 
-Python 3.12 · FastAPI · PostgreSQL 18 + pgvector · Ollama (`nomic-embed-text`) ·
-Groq (LLM, injectable provider) · React 18 + Vite · Vitest · Pytest · Ruff · ESLint
-· Docker Compose. Python dependencies are pinned with `uv` (`pyproject.toml` +
-`uv.lock`); frontend with `frontend/package-lock.json`.
+Docker (Compose v2) · PostgreSQL 17 + pgvector · FastAPI (Python 3.12 in-container) ·
+Hugging Face embeddings (`nomic-ai/nomic-embed-text-v1.5`, ONNX Runtime CPU,
+pinned revision `e9b6763…`) · Groq (LLM) · React 18 + Vite served by Nginx.
+Python dependencies are pinned with `uv` (`pyproject.toml` + `uv.lock`, exported
+to `requirements.txt` for the image); frontend with `frontend/package-lock.json`.
+**The host only needs Docker.**
+
+Optional/historical: Ollama (`EMBEDDING_PROVIDER=ollama`) remains available
+for development and for reproducing the historical experiments, but it is
+**not** required to deploy or run the application.
 
 ## Quick start — un solo comando
 
-Requirements: Python 3.12, Node 22, Docker (Engine running) and a **running**
-local Ollama. The embedding model (`nomic-embed-text`) is pulled automatically
-only if missing.
+The **only host requirement is Docker** (Engine + Compose v2). No Python,
+Node.js, uv, Ollama or PostgreSQL on the host; the embedding model downloads
+automatically on first run into the persistent `hf-cache` volume.
 
 ```sh
-cd <repo-root>   # ¡desde la raíz! Si estás en frontend/: cd ..
-make run
+git clone <this-repo> && cd academic-chat-assistant
+cp .env.example .env      # opcional: pon GROQ_API_KEY si quieres generación real
+docker compose up -d --build
 ```
 
-`make run` does everything, in order: checks host dependencies, Docker and
-Ollama; creates `.env` from `.env.example` if missing and securely prompts
-(hidden input, never printed or logged) for any missing credentials;
-syncs Python deps; downloads/verifies the corpus by SHA-256 only if needed;
-starts PostgreSQL/pgvector and waits until healthy; runs the idempotent
-ingestion into `PG_VECTOR_COLLECTION` and verifies that the retriever uses
-exactly that collection; builds/starts backend + frontend; waits for
-`/health`, `/ready` and the frontend; verifies Docker→Ollama connectivity;
-and prints the final status and URLs. Re-running it is safe: no documents
-are duplicated and no data is destroyed.
+That's it. Startup order (enforced by Compose `depends_on` + healthchecks):
+`db` (healthy) → `ingest` (one-shot: verified corpus download → HF embeddings
+→ idempotent index into `tutor_c_hf_v15`; completes successfully) →
+`backend` (only then starts) → `frontend`. First run downloads the corpus and
+the ~550 MB embedding model, so it takes longer; later runs reuse the
+`hf-cache` and `app-data` volumes and skip already-verified downloads.
+Re-running is safe: ingestion is idempotent (upserts by deterministic chunk
+IDs) and never destroys existing data or the historical `tutor_c` collection.
 
 - App: http://127.0.0.1:8080 · Backend: http://127.0.0.1:8000/health, /ready
-- **Groq:** without a real `GROQ_API_KEY` the system starts in **degraded
-  mode** (`/health` OK, `/ready` and chat return 503) and `make run` says so
-  explicitly and exits with code 2 — it never claims to be fully operational.
-  Configure the key (prompted securely on first run, or edit `.env`) and run
-  `make restart`. No fake keys are ever generated.
+- **Groq:** set `GROQ_API_KEY` in `.env` for real generation. Without it the
+  infrastructure still starts in **degraded mode** (`/health` OK, `/ready`
+  and chat return 503) and the UI/API make that explicit — the system is not
+  claimed to be fully operational. No fake keys are ever generated, and
+  nothing prompts interactively during `docker compose up`.
 - Caveat: changing `POSTGRES_PASSWORD` in `.env` does **not** change the
   password inside an already-created PostgreSQL volume; align them first.
+  PostgreSQL is published only on loopback (`127.0.0.1:5432`).
+
+Optional development helper (still Docker underneath):
 
 | Command | Effect |
 |---|---|
-| `make run` | Full idempotent bootstrap + startup + verification |
-| `make stop` | Stops services, keeps persistent data |
-| `make restart` | Rebuilds/restarts the app; no corpus download or ingestion |
-| `make status` | Compose status + `/health`, `/ready`, frontend, Ollama |
-| `make logs [SERVICE=backend]` | Live service logs |
-| `make test` | Backend (pytest) + frontend (vitest) suites |
+| `make run` | Checks Docker, securely prompts for missing `.env` secrets if Python 3 is available, then `docker compose up -d --build` and waits for health |
+| `make stop` | Stops services, keeps persistent data/volumes |
+| `make restart` | `docker compose up -d --build` again |
+| `make status` | Compose status + `/health`, `/ready`, frontend |
+| `make logs [SERVICE=backend]` | Live service logs (use `SERVICE=ingest` to watch ingestion) |
+| `make test` | Backend (pytest) + frontend (vitest) suites (needs host Python/Node) |
 
-Frontend (dev): `cd frontend && npm run dev` → http://127.0.0.1:5173
+Local development (hot reload, not deployment): backend with
+`uv run uvicorn main:app --app-dir backend --reload` and frontend with
+`cd frontend && npm run dev` → http://127.0.0.1:5173. For host development set
+`HF_HOME=$HOME/.cache/huggingface EMBEDDING_PROVIDER=huggingface` so the model
+is cached on the host instead of `/cache/huggingface`.
+
+### Troubleshooting
+
+- **`ingest` keeps the backend waiting:** watch `make logs SERVICE=ingest`.
+  First run downloads corpus + model (network required once; volumes keep them).
+- **Port already in use (5432/8000/8080):** stop the other process or
+  `make stop` first; check with `lsof -iTCP:8080 -sTCP:LISTEN`.
+- **`/ready` returns 503 but the app loads:** degraded mode — `GROQ_API_KEY`
+  missing. Set it in `.env` and run `docker compose up -d`.
+- **Auth errors against PostgreSQL after editing `.env`:** the password must
+  match the one the existing `pgdata` volume was created with.
+- **Start from scratch (destroys local demo data):**
+  `docker compose down -v` — only when you really mean it.
 
 ### Dependency audit (frontend)
 
@@ -133,7 +161,8 @@ cd frontend && npm run test:run  # 53 frontend tests
 make lint                        # Ruff + ESLint
 ```
 
-Integration/e2e against real PostgreSQL + Ollama are opt-in via markers; see
+Integration/e2e against real PostgreSQL (and, for the historical Ollama
+provider only, a running Ollama) are opt-in via markers; see
 `docs/reviews/PHASE_03_2_PREPARATION.md` and the acceptance review.
 
 ## Experimental results

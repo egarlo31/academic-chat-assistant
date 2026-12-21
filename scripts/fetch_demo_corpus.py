@@ -22,8 +22,10 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 BACKEND_DIR = ROOT_DIR / "backend"
-if str(BACKEND_DIR) not in sys.path:
-    sys.path.insert(0, str(BACKEND_DIR))
+# Host (repo): el paquete `app` vive en backend/. Contenedor: vive en la raíz.
+for _candidate in (BACKEND_DIR, ROOT_DIR):
+    if _candidate.exists() and str(_candidate) not in sys.path:
+        sys.path.insert(0, str(_candidate))
 
 from app.ingestion.hashing import sha256_bytes, sha256_file
 from app.ingestion.manifest import load_manifest, resolve_document_path

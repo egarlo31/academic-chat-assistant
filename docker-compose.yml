@@ -1,13 +1,20 @@
-# Academic Chat Assistant — despliegue local reproducible.
-# Ollama se ejecuta en el host por defecto (decisión D7): el backend lo
-# alcanza vía host.docker.internal. PostgreSQL/pgvector nunca se publican
-# fuera de la red de compose salvo el puerto explícito de abajo.
+# Academic Chat Assistant — despliegue Docker-only (un solo comando).
+#
+#   docker compose up -d --build
+#
+# No requiere Python, Node.js, uv ni Ollama en el host. Servicios:
+# db (PostgreSQL+pgvector, solo loopback) -> ingest (run-to-completion:
+# corpus SHA-256 + embeddings HF + índice) -> backend (bloqueado hasta que
+# ingest termina bien) -> frontend (Nginx en 127.0.0.1:8080).
+# Los pesos del modelo de embeddings viven en el volumen `hf-cache`; el
+# corpus verificado en `app-data`. Sin GROQ_API_KEY el sistema arranca en
+# modo degradado (generación deshabilitada, infraestructura operativa).
 services:
   db:
     image: pgvector/pgvector:pg17
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-academic_dev_password}
       POSTGRES_DB: ${POSTGRES_DB:-rag_db}
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -15,36 +22,83 @@ services:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-rag_db}"]
       interval: 5s
       timeout: 3s
-      retries: 10
+      retries: 12
     ports:
       - "127.0.0.1:5432:5432"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+
+  ingest:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["sh", "-c", "python scripts/fetch_demo_corpus.py --ipv4 && python scripts/ingesta.py --manifest data/manifests/corpus.demo.json"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      HF_HOME: /cache/huggingface
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-huggingface}
+    volumes:
+      - app-data:/app/data
+      - hf-cache:/cache/huggingface
+    depends_on:
+      db:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
 
   backend:
     build:
       context: .
       dockerfile: backend/Dockerfile
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
-      OLLAMA_BASE_URL: http://host.docker.internal:11434
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      HF_HOME: /cache/huggingface
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-huggingface}
+    volumes:
+      - hf-cache:/cache/huggingface
     depends_on:
       db:
         condition: service_healthy
+      ingest:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:8000:8000"
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
 
   frontend:
     build:
       context: .
       dockerfile: frontend/Dockerfile
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     ports:
       - "127.0.0.1:8080:80"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
 
 volumes:
   pgdata:
+  app-data:
+  hf-cache:
