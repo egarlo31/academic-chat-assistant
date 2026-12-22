@@ -17,6 +17,14 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    # Proveedor de generación: groq (externo) | local (llama.cpp) | fake (tests/E2E)
+    llm_provider: str = "groq"
+    # LLM local (llama.cpp server, OpenAI-compatible; sin claves ni fallback)
+    local_llm_base_url: str = "http://llm:8080"
+    local_llm_model: str = "local"
+    local_llm_timeout_seconds: float = Field(default=120.0, gt=0)
+    local_llm_max_tokens: int = Field(default=800, gt=0)
+
     # Groq LLM
     groq_api_key: Optional[SecretStr] = None
     groq_model: str = "openai/gpt-oss-120b"
@@ -42,6 +50,8 @@ class Settings(BaseSettings):
     history_max_chars: int = Field(default=12000, gt=0)
     context_max_chars: int = Field(default=6000, gt=0)
     # Seguridad perimetral (desactivadas si vacías/0).
+    # Servicio aislado de diagnóstico C (opcional; vacío = desactivado)
+    c_diagnostics_url: str = ""
     cors_allow_origins: str = ""
     rate_limit_per_minute: int = Field(default=0, ge=0)
 
@@ -62,6 +72,9 @@ class Settings(BaseSettings):
 
     @field_validator(
         "groq_model",
+        "llm_provider",
+        "local_llm_base_url",
+        "local_llm_model",
         "postgres_user",
         "postgres_host",
         "postgres_db",
@@ -165,6 +178,11 @@ def get_groq_api_key() -> str:
     return settings.require_groq_api_key()
 
 
+LLM_PROVIDER = settings.llm_provider.strip().lower()
+LOCAL_LLM_BASE_URL = settings.local_llm_base_url
+LOCAL_LLM_MODEL = settings.local_llm_model
+LOCAL_LLM_TIMEOUT_SECONDS = settings.local_llm_timeout_seconds
+LOCAL_LLM_MAX_TOKENS = settings.local_llm_max_tokens
 GROQ_MODEL = settings.groq_model
 GROQ_TIMEOUT_SECONDS = settings.groq_timeout_seconds
 GROQ_MAX_RETRIES = settings.groq_max_retries

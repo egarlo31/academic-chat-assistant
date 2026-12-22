@@ -11,7 +11,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Dict, List
+import time
+from typing import Dict, List, Optional
 
 from app.config.settings import RAG_CANDIDATE_POOL, RAG_RRF_K
 from app.rag.bm25 import Bm25Index
@@ -28,19 +29,60 @@ class HybridRetriever(DocumentRetriever):
         *,
         pool: int = RAG_CANDIDATE_POOL,
         rrf_k: int = RAG_RRF_K,
+        refresh_interval_seconds: float = 30.0,
     ) -> None:
         self._dense = dense
         self._pool = pool
         self._rrf_k = rrf_k
+        self._refresh_interval = refresh_interval_seconds
         self._bm25: Bm25Index | None = None
         self._corpus: List[RetrievedChunk] = []
         self._by_id: Dict[str, RetrievedChunk] = {}
         self._validated = False
         self._lock = asyncio.Lock()
+        self._fingerprint: Optional[int] = None
+        self._last_refresh_check = 0.0
+
+    async def _fingerprint_now(self) -> Optional[int]:
+        """Conteo de chunks de la colección; None si no se puede consultar."""
+        engine = getattr(self._dense, "async_engine", None)
+        if engine is None:
+            return None
+        try:
+            from sqlalchemy import text
+
+            async with engine.connect() as connection:
+                row = (
+                    await connection.execute(
+                        text(
+                            "SELECT count(*) FROM langchain_pg_embedding e "
+                            "JOIN langchain_pg_collection c ON e.collection_id = c.uuid "
+                            "WHERE c.name = :name"
+                        ),
+                        {"name": self._dense.vector_store.collection_name},
+                    )
+                ).scalar_one()
+            return int(row)
+        except Exception:  # sin fingerprint: se conserva el índice actual
+            logger.debug("No se pudo comprobar el fingerprint del corpus.", exc_info=True)
+            return None
 
     async def _ensure_index(self) -> None:
         if self._bm25 is not None:
-            return
+            if time.monotonic() - self._last_refresh_check >= self._refresh_interval:
+                fingerprint = await self._fingerprint_now()
+                self._last_refresh_check = time.monotonic()
+                if fingerprint is not None and fingerprint != self._fingerprint:
+                    logger.info(
+                        "Corpus cambió (%s -> %s chunks): reconstruyendo BM25.",
+                        self._fingerprint,
+                        fingerprint,
+                    )
+                    self._bm25 = None
+                else:
+                    return
+            else:
+                return
         async with self._lock:
             if self._bm25 is not None:
                 return
@@ -58,6 +100,8 @@ class HybridRetriever(DocumentRetriever):
             self._by_id = {
                 chunk.chunk_id: chunk for chunk in self._corpus if chunk.chunk_id
             }
+            self._fingerprint = len(self._corpus)
+            self._last_refresh_check = time.monotonic()
             self._bm25 = Bm25Index([chunk.text for chunk in self._corpus])
             logger.info("Índice BM25 construido: %d chunks.", len(self._corpus))
 

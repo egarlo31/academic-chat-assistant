@@ -344,11 +344,16 @@ def test_ingesta_repetida_no_crece(data_dir: Path, tmp_path: Path) -> None:
 
     first = pipeline.run()
     records_after_first = index.count()
+    upserts_after_first = len(index.upserted)
     second = pipeline.run()
 
     assert first.documents_processed == 1
     assert second.documents_processed == 1
     assert second.documents_updated == 0
+    # REM-078: sin cambios no debe haber ni embeddings ni escrituras.
+    assert second.chunks_upserted == 0
+    assert second.documents_skipped == 1
+    assert len(index.upserted) == upserts_after_first
     assert index.count() == records_after_first
     assert second.records_before == second.records_after == records_after_first
 

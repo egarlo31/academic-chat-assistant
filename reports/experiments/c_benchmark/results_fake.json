@@ -1,0 +1,1274 @@
+{
+  "provider": "fake",
+  "cases_evaluated": 106,
+  "passed": 14,
+  "pass_rate": 0.1321,
+  "duration_s": 0.0,
+  "by_category": {
+    "sintaxis": {
+      "passed": 3,
+      "total": 5
+    },
+    "tipos": {
+      "passed": 0,
+      "total": 5
+    },
+    "operadores": {
+      "passed": 0,
+      "total": 5
+    },
+    "condicionales": {
+      "passed": 1,
+      "total": 5
+    },
+    "ciclos": {
+      "passed": 0,
+      "total": 5
+    },
+    "funciones": {
+      "passed": 0,
+      "total": 5
+    },
+    "recursividad": {
+      "passed": 0,
+      "total": 4
+    },
+    "arreglos": {
+      "passed": 0,
+      "total": 5
+    },
+    "matrices": {
+      "passed": 4,
+      "total": 4
+    },
+    "cadenas": {
+      "passed": 0,
+      "total": 5
+    },
+    "punteros": {
+      "passed": 0,
+      "total": 5
+    },
+    "punteros-dobles": {
+      "passed": 0,
+      "total": 4
+    },
+    "memoria-dinamica": {
+      "passed": 2,
+      "total": 5
+    },
+    "estructuras": {
+      "passed": 1,
+      "total": 4
+    },
+    "uniones": {
+      "passed": 1,
+      "total": 4
+    },
+    "enumeraciones": {
+      "passed": 0,
+      "total": 4
+    },
+    "archivos": {
+      "passed": 0,
+      "total": 4
+    },
+    "preprocesador": {
+      "passed": 0,
+      "total": 4
+    },
+    "compilacion": {
+      "passed": 1,
+      "total": 4
+    },
+    "enlazado": {
+      "passed": 0,
+      "total": 4
+    },
+    "comportamiento-indefinido": {
+      "passed": 0,
+      "total": 4
+    },
+    "complejidad": {
+      "passed": 1,
+      "total": 3
+    },
+    "depuracion": {
+      "passed": 0,
+      "total": 4
+    },
+    "estandares": {
+      "passed": 0,
+      "total": 5
+    }
+  },
+  "results": [
+    {
+      "id": "CT-001",
+      "category": "sintaxis",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué le falta a este programa para compilar? ```c int main(void) { return 0 } ```."
+    },
+    {
+      "id": "CT-002",
+      "category": "sintaxis",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Por qué falla este programa? ```c int main() { printf(\"hola\") return 0; } ```."
+    },
+    {
+      "id": "CT-003",
+      "category": "sintaxis",
+      "difficulty": "basic",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Este programa es correcto? ```c #include <stdio.h> int main(void){ puts(\"ok\"); return 0; } ```."
+    },
+    {
+      "id": "CT-004",
+      "category": "sintaxis",
+      "difficulty": "intermediate",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué significa el error 'expected declaration or statement at end of input'? ```c int main(void){ if (1) { puts(\"x\"); } ```."
+    },
+    {
+      "id": "CT-005",
+      "category": "sintaxis",
+      "difficulty": "intermediate",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Está bien declarar variables tras las sentencias en C99/C11? ```c int main(void){ puts(\"a\"); int x = 5; return x; } ```."
+    },
+    {
+      "id": "CT-006",
+      "category": "tipos",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cuánto vale sizeof(int) en C?."
+    },
+    {
+      "id": "CT-007",
+      "category": "tipos",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué imprime este código en la mayoría de plataformas? ```c #include <stdio.h> int main(void){ printf(\"%zu\", sizeof(char)); return 0;} ```."
+    },
+    {
+      "id": "CT-008",
+      "category": "tipos",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Por qué 1/2 es 0 en C? ```c int main(void){ int x = 1/2; return x; } ```."
+    },
+    {
+      "id": "CT-009",
+      "category": "tipos",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué problema hay al comparar un int con un unsigned?."
+    },
+    {
+      "id": "CT-010",
+      "category": "tipos",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué garantiza el estándar sobre el tamaño mínimo de int?."
+    },
+    {
+      "id": "CT-011",
+      "category": "operadores",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué hace el operador % ? ```c int main(void){ return 10 % 3; } ```."
+    },
+    {
+      "id": "CT-012",
+      "category": "operadores",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cuál es la diferencia entre x++ y ++x como sentencia suelta? ```c int x=0; x++; ++x; ```."
+    },
+    {
+      "id": "CT-013",
+      "category": "operadores",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué vale a&&b si a es 0?."
+    },
+    {
+      "id": "CT-014",
+      "category": "operadores",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Por qué esto no incrementa i como se espera? ```c int i=0; i = i++; ```."
+    },
+    {
+      "id": "CT-015",
+      "category": "operadores",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué operador usarías para los bits 2 y 3 de un registro?."
+    },
+    {
+      "id": "CT-016",
+      "category": "condicionales",
+      "difficulty": "basic",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué imprime este código? ```c #include <stdio.h> int main(void){ if (0) puts(\"a\"); else puts(\"b\"); return 0;} ```."
+    },
+    {
+      "id": "CT-017",
+      "category": "condicionales",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cuál es el error clásico de llaves en un if? ```c int main(void){ int x=1; if (x) puts(\"si\"); puts(\"siempre\"); return 0;} ```."
+    },
+    {
+      "id": "CT-018",
+      "category": "condicionales",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué pasa con switch sin break? ```c int main(void){ int x=1; switch(x){case 1: puts(\"uno\"); case 2: puts(\"dos\");} return 0;} ```."
+    },
+    {
+      "id": "CT-019",
+      "category": "condicionales",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 3,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿if (x = 5) es correcto? ```c int main(void){ int x; if (x = 5) return 1; return 0;} ```."
+    },
+    {
+      "id": "CT-020",
+      "category": "condicionales",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cómo evitar el else ambiguo (dangling else)? ```c int main(void){ int a=1,b=0; if(a) if(b) puts(\"1\"); else puts(\"2\"); return 0;} ```."
+    },
+    {
+      "id": "CT-021",
+      "category": "ciclos",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué imprime el bucle? ```c #include <stdio.h> int main(void){ for(int i=0;i<3;i++) printf(\"%d\",i); return 0;} ```."
+    },
+    {
+      "id": "CT-022",
+      "category": "ciclos",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Por qué este bucle no termina? ```c int main(void){ int i=0; while(i<3){ i+=0; } return 0;} ```."
+    },
+    {
+      "id": "CT-023",
+      "category": "ciclos",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 2,
+      "concept_groups_total": 3,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Diferencia entre break y continue?."
+    },
+    {
+      "id": "CT-024",
+      "category": "ciclos",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué hace do..while distinto de while? ```c int main(void){ int i=10; do { i++; } while(i<5); return i;} ```."
+    },
+    {
+      "id": "CT-025",
+      "category": "ciclos",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cómo iterar un array sin desbordar? ```c int a[3]={1,2,3}; for(int i=0;i<=3;i++) a[i]=0; ```."
+    },
+    {
+      "id": "CT-026",
+      "category": "funciones",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Por qué main devuelve int?."
+    },
+    {
+      "id": "CT-027",
+      "category": "funciones",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué falta al llamar a una función sin declarar? ```c int main(void){ return f(1); } ```."
+    },
+    {
+      "id": "CT-028",
+      "category": "funciones",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Pasa un array como copia a una función? ```c void f(int a[]){ a[0]=1; } int main(void){int x[2]={0,0}; f(x); return x[0];} ```."
+    },
+    {
+      "id": "CT-029",
+      "category": "funciones",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿static dentro de una función qué consigue? ```c int f(void){ static int c=0; return ++c; } ```."
+    },
+    {
+      "id": "CT-030",
+      "category": "funciones",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cómo se pasa una función como argumento?."
+    },
+    {
+      "id": "CT-031",
+      "category": "recursividad",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué le falta a esta recursión? ```c int f(int n){ return n*f(n-1); } ```."
+    },
+    {
+      "id": "CT-032",
+      "category": "recursividad",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué devuelve fact(5) con la implementación habitual? ```c int fact(int n){ return n<=1 ? 1 : n*fact(n-1); } int main(void){return fact(5);} ```."
+    },
+    {
+      "id": "CT-033",
+      "category": "recursividad",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué riesgo tiene la recursión profunda?."
+    },
+    {
+      "id": "CT-034",
+      "category": "recursividad",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cuándo preferir iteración a recursión?."
+    },
+    {
+      "id": "CT-035",
+      "category": "arreglos",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cuántos elementos tiene int a[10]? ```c int main(void){ int a[10]; return (int)(sizeof a/sizeof a[0]); } ```."
+    },
+    {
+      "id": "CT-036",
+      "category": "arreglos",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué pasa al leer a[10] en int a[10]? ```c int a[10]; int x=a[10]; ```."
+    },
+    {
+      "id": "CT-037",
+      "category": "arreglos",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿sizeof a deja de contar tras pasar a una función? ```c void f(int a[]){ } int main(void){int x[5]; return (int)sizeof(x);} ```."
+    },
+    {
+      "id": "CT-038",
+      "category": "arreglos",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cómo inicializar un array a ceros? ```c int main(void){ int a[5] = {0}; return a[4]; } ```."
+    },
+    {
+      "id": "CT-039",
+      "category": "arreglos",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Es válido a[-1] en C?."
+    },
+    {
+      "id": "CT-040",
+      "category": "matrices",
+      "difficulty": "basic",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cómo se declara una matriz 2x3? ```c int main(void){ int m[2][3]; return m[1][2]; } ```."
+    },
+    {
+      "id": "CT-041",
+      "category": "matrices",
+      "difficulty": "intermediate",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Por qué falla pasar una matriz a una función sin segunda dimensión? ```c void f(int m[][3]){} int main(void){int a[2][3]; f(a); return 0;} ```."
+    },
+    {
+      "id": "CT-042",
+      "category": "matrices",
+      "difficulty": "advanced",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Es m[i] equivalente a *(m+i) en una matriz?."
+    },
+    {
+      "id": "CT-043",
+      "category": "matrices",
+      "difficulty": "intermediate",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué imprime m[1][2] tras inicializar con llaves? ```c #include <stdio.h> int main(void){int m[2][3]={{1,2,3},{4,5,6}}; printf(\"%d\",m[1][2]); return 0;} ```."
+    },
+    {
+      "id": "CT-044",
+      "category": "cadenas",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué diferencia hay entre \"hola\" y 'hola'?."
+    },
+    {
+      "id": "CT-045",
+      "category": "cadenas",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 2,
+      "concept_groups_total": 3,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Por qué strlen(\"abc\") es 3 y sizeof es 4? ```c int main(void){ return (int)sizeof(\"abc\"); } ```."
+    },
+    {
+      "id": "CT-046",
+      "category": "cadenas",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué pasa si olvidas el '\\0' al copiar una cadena? ```c char s[4]={'a','b','c','d'}; puts(s); ```."
+    },
+    {
+      "id": "CT-047",
+      "category": "cadenas",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿strcpy es seguro sin comprobar destino? ```c void f(char*d,const char*s){ strcpy(d,s); } ```."
+    },
+    {
+      "id": "CT-048",
+      "category": "cadenas",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cuándo es UB modificar una cadena literal? ```c char *s=\"hola\"; s[0]='H'; ```."
+    },
+    {
+      "id": "CT-049",
+      "category": "punteros",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué almacena un puntero?."
+    },
+    {
+      "id": "CT-050",
+      "category": "punteros",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué hace *p? ```c int x=5; int *p=&x; return *p; ```."
+    },
+    {
+      "id": "CT-051",
+      "category": "punteros",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué es NULL al desreferenciar? ```c int *p=NULL; return *p; ```."
+    },
+    {
+      "id": "CT-052",
+      "category": "punteros",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿p y &*p son lo mismo?."
+    },
+    {
+      "id": "CT-053",
+      "category": "punteros",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Se pueden comparar punteros de objetos distintos con < ?."
+    },
+    {
+      "id": "CT-054",
+      "category": "punteros-dobles",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Para qué sirve int **?."
+    },
+    {
+      "id": "CT-055",
+      "category": "punteros-dobles",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cómo reservar una matriz dinámica con doble puntero? ```c int **f(int n){ int **a=malloc(n*sizeof *a); return a; } ```."
+    },
+    {
+      "id": "CT-056",
+      "category": "punteros-dobles",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿argv es char** o char*[]? ```c int main(int argc, char **argv){ return argv[0][0]; } ```."
+    },
+    {
+      "id": "CT-057",
+      "category": "punteros-dobles",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué hace **pp? ```c int x=7; int *p=&x; int **pp=&p; return **pp; ```."
+    },
+    {
+      "id": "CT-058",
+      "category": "memoria-dinamica",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué devuelve malloc si falla? ```c void *p = malloc(10); ```."
+    },
+    {
+      "id": "CT-059",
+      "category": "memoria-dinamica",
+      "difficulty": "basic",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Por qué free(NULL) es seguro? ```c void *p=NULL; free(p); ```."
+    },
+    {
+      "id": "CT-060",
+      "category": "memoria-dinamica",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué es una fuga de memoria (leak)? ```c void f(void){ void *p=malloc(10); (void)p; } ```."
+    },
+    {
+      "id": "CT-061",
+      "category": "memoria-dinamica",
+      "difficulty": "intermediate",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cómo saber cuántos bytes pedir con malloc para n ints? ```c int *a = malloc(n * sizeof(int)); ```."
+    },
+    {
+      "id": "CT-062",
+      "category": "memoria-dinamica",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué hace realloc(p, 0)?."
+    },
+    {
+      "id": "CT-063",
+      "category": "estructuras",
+      "difficulty": "basic",
+      "passed": true,
+      "concept_groups_ok": 2,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cómo se accede a un miembro con puntero? ```c struct P{int x;}; struct P p; struct P *q=&p; q->x=1; ```."
+    },
+    {
+      "id": "CT-064",
+      "category": "estructuras",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué es un struct incompleto?."
+    },
+    {
+      "id": "CT-065",
+      "category": "estructuras",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Se pueden asignar estructuras completas? ```c struct P{int x;}; struct P a={1}, b; b=a; ```."
+    },
+    {
+      "id": "CT-066",
+      "category": "estructuras",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Por qué struct puede tener padding?."
+    },
+    {
+      "id": "CT-067",
+      "category": "uniones",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cuánto ocupa union {int i; char c;}? ```c union U{int i; char c;}; int main(void){return (int)sizeof(union U);} ```."
+    },
+    {
+      "id": "CT-068",
+      "category": "uniones",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Para qué sirve una union?."
+    },
+    {
+      "id": "CT-069",
+      "category": "uniones",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Leer el miembro char tras escribir int es portable?."
+    },
+    {
+      "id": "CT-070",
+      "category": "uniones",
+      "difficulty": "basic",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Se inicializa una union con el primer miembro? ```c union U{int i; float f;}; union U u={.i=3}; ```."
+    },
+    {
+      "id": "CT-071",
+      "category": "enumeraciones",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué valores toma enum {A, B=5, C}? ```c enum E{A,B=5,C}; int main(void){return C;} ```."
+    },
+    {
+      "id": "CT-072",
+      "category": "enumeraciones",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿enum es un tipo entero en C?."
+    },
+    {
+      "id": "CT-073",
+      "category": "enumeraciones",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Para qué usar enums en una API?."
+    },
+    {
+      "id": "CT-074",
+      "category": "enumeraciones",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Puede repetirse un valor en un enum? ```c enum E{A=1,B=1}; int main(void){return A;} ```."
+    },
+    {
+      "id": "CT-075",
+      "category": "archivos",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué devuelve fopen si el archivo no existe en lectura? ```c FILE *f=fopen(\"no.txt\",\"r\"); ```."
+    },
+    {
+      "id": "CT-076",
+      "category": "archivos",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Por qué hay que cerrar con fclose?."
+    },
+    {
+      "id": "CT-077",
+      "category": "archivos",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué significa \"rb\" frente a \"r\"?."
+    },
+    {
+      "id": "CT-078",
+      "category": "archivos",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cuándo se garantiza que lo escrito persiste tras fclose?."
+    },
+    {
+      "id": "CT-079",
+      "category": "preprocesador",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué hace #define N 10? ```c #define N 10 int main(void){return N;} ```."
+    },
+    {
+      "id": "CT-080",
+      "category": "preprocesador",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Por qué #define MAX(a,b) ((a)>(b)?(a):(b)) entre paréntesis?."
+    },
+    {
+      "id": "CT-081",
+      "category": "preprocesador",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Para qué sirve #include <stdio.h>? ```c #include <stdio.h> int main(void){puts(\"x\");return 0;} ```."
+    },
+    {
+      "id": "CT-082",
+      "category": "preprocesador",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué es un header guard?."
+    },
+    {
+      "id": "CT-083",
+      "category": "compilacion",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué hace gcc -c en.c?."
+    },
+    {
+      "id": "CT-084",
+      "category": "compilacion",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué significa -Wall?."
+    },
+    {
+      "id": "CT-085",
+      "category": "compilacion",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿main sin tipo de retorno se acepta hoy? ```c main(){return 0;} ```."
+    },
+    {
+      "id": "CT-086",
+      "category": "compilacion",
+      "difficulty": "intermediate",
+      "passed": true,
+      "concept_groups_ok": 2,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué ocurre al compilar C17 vs C11 para _Generic?."
+    },
+    {
+      "id": "CT-087",
+      "category": "enlazado",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué error da referenciar una función no definida? ```c int f(void); int main(void){return f();} ```."
+    },
+    {
+      "id": "CT-088",
+      "category": "enlazado",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué hace el enlazador con varias .o?."
+    },
+    {
+      "id": "CT-089",
+      "category": "enlazado",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Por qué el orden de -lm importa?."
+    },
+    {
+      "id": "CT-090",
+      "category": "enlazado",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué pasa con dos definiciones globales iguales? ```c int x; int x; ```."
+    },
+    {
+      "id": "CT-091",
+      "category": "comportamiento-indefinido",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué es comportamiento indefinido (UB)?."
+    },
+    {
+      "id": "CT-092",
+      "category": "comportamiento-indefinido",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Desbordar un unsigned es UB? ```c unsigned x=0; x--; return x>0; ```."
+    },
+    {
+      "id": "CT-093",
+      "category": "comportamiento-indefinido",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Overflow con signo en int? ```c int main(void){int x=2147483647; x=x+1; return x;} ```."
+    },
+    {
+      "id": "CT-094",
+      "category": "comportamiento-indefinido",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Leer una variable sin inicializar? ```c int main(void){int x; return x;} ```."
+    },
+    {
+      "id": "CT-095",
+      "category": "complejidad",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Complejidad de buscar en un array ordenado con binaria?."
+    },
+    {
+      "id": "CT-096",
+      "category": "complejidad",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué significa O(n) en un bucle simple?."
+    },
+    {
+      "id": "CT-097",
+      "category": "complejidad",
+      "difficulty": "advanced",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Por qué un bucle anidado suele ser O(n²)?."
+    },
+    {
+      "id": "CT-098",
+      "category": "depuracion",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Cómo aislarías un segfault?."
+    },
+    {
+      "id": "CT-099",
+      "category": "depuracion",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué hace -O0 al depurar?."
+    },
+    {
+      "id": "CT-100",
+      "category": "depuracion",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué es un use-after-free? ```c int *p=malloc(4); free(p); *p=1; ```."
+    },
+    {
+      "id": "CT-101",
+      "category": "depuracion",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué aporta UBSan?."
+    },
+    {
+      "id": "CT-102",
+      "category": "estandares",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué añadió principalmente C11 relevante aquí?."
+    },
+    {
+      "id": "CT-103",
+      "category": "estandares",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿C17 elimina alguna característica de C11?."
+    },
+    {
+      "id": "CT-104",
+      "category": "estandares",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Para qué sirve -std=c11 en gcc?."
+    },
+    {
+      "id": "CT-105",
+      "category": "estandares",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Qué es comportamiento definido por la implementación?."
+    },
+    {
+      "id": "CT-106",
+      "category": "estandares",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 0.0,
+      "answer_preview": "Respuesta determinista de prueba para: ¿Diferencia entre no-especificado e indefinido?."
+    }
+  ],
+  "note": "Validación humana pendiente en todos los casos; puntuación determinista por conceptos, sin juez LLM."
+}

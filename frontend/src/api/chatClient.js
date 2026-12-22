@@ -3,6 +3,8 @@ export const TIMEOUT_MESSAGE = 'El asistente tardó demasiado en responder';
 
 const FORMAT_MESSAGE = 'La respuesta recibida no tiene el formato esperado.';
 const NETWORK_MESSAGE = 'No fue posible conectar con el asistente.';
+export const UNAVAILABLE_MESSAGE =
+  'El asistente no está disponible en este momento (servicio en degradado o en arranque). Inténtalo de nuevo en unos minutos.';
 
 function buildChatUrl() {
   // Se lee en cada llamada. Vacío = ruta relativa (proxy de Vite).
@@ -71,6 +73,9 @@ export async function askAssistant(
     });
 
     if (!response.ok) {
+      if (response.status === 503) {
+        throw new Error(UNAVAILABLE_MESSAGE);
+      }
       const detail = payload?.detail || 'No se pudo completar la solicitud.';
       throw new Error(typeof detail === 'string' ? detail : 'Error del asistente.');
     }

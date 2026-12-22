@@ -37,6 +37,8 @@ dev = [
     "httpx",
     "ruff",
     "pip-audit>=2.10.1",
+    "pytest-cov",
+    "hypothesis",
 ]
 
 [tool.uv]
@@ -64,6 +66,7 @@ known-first-party = ["app"]
 "evaluation/runners/optimization_eval.py" = ["E402"]
 "evaluation/runners/candidate_recall.py" = ["E402"]
 "evaluation/runners/compare_embeddings_dev.py" = ["E402"]
+"evaluation/runners/c_benchmark.py" = ["E402"]
 "evaluation/runners/context_expansion.py" = ["E402"]
 "evaluation/runners/retrieval_eval.py" = ["E402"]
 

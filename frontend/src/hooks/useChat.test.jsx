@@ -49,7 +49,7 @@ describe('useChat', () => {
 
     await act(() => result.current.send('hola'));
 
-    expect(result.current.error).toBe('Servicio no disponible');
+    expect(result.current.error).toMatch(/no está disponible/);
     expect(result.current.loading).toBe(false);
   });
 

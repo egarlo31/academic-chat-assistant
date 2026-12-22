@@ -219,11 +219,22 @@ class IngestionPipeline:
                     self._index.vector_id(record.metadata.chunk_id): record.metadata.content_hash
                     for record in records
                 }
-                if existing and existing != new_state:
-                    stats.documents_updated += 1
-
-                for batch in _batched(records, self._batch_size):
-                    stats.chunks_upserted += self._index.upsert(batch)
+                if existing and existing == new_state:
+                    # Sin cambios (mismo contenido, chunking/modelo/pipeline
+                    # vía index_version): cero embeddings y cero escrituras.
+                    stats.documents_skipped += 1
+                    logger.info("Documento %s sin cambios: se omite (REM-078).", entry.document_id)
+                else:
+                    changed = [
+                        record
+                        for record in records
+                        if existing.get(self._index.vector_id(record.metadata.chunk_id))
+                        != record.metadata.content_hash
+                    ]
+                    if existing and changed:
+                        stats.documents_updated += 1
+                    for batch in _batched(changed, self._batch_size):
+                        stats.chunks_upserted += self._index.upsert(batch)
 
                 obsolete = set(existing) - set(new_state)
                 stats.chunks_deleted += self._index.delete_ids(sorted(obsolete))

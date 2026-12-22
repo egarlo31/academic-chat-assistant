@@ -15,3 +15,11 @@ class LLMProvider(ABC):
     ) -> str:
         """Genera una respuesta y devuelve únicamente el texto."""
         raise NotImplementedError
+
+    async def health(self) -> bool:
+        """Disponibilidad sin llamadas facturables (defecto: disponible)."""
+        return True
+
+    async def close(self) -> None:
+        """Libera recursos del proveedor (defecto: nada que liberar)."""
+        return None

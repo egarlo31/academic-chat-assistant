@@ -206,3 +206,24 @@ def test_rate_limit_middleware_bloquea_exceso() -> None:
     assert client.get("/api/ping").status_code == 200
     blocked = client.get("/api/ping")
     assert blocked.status_code == 429
+
+
+async def test_hybrid_rebuilds_bm25_when_corpus_changes() -> None:
+    corpus_v1 = [chunk("a", "malloc reserva memoria", 0.0)]
+    corpus_v2 = [chunk("b", "printf imprime salida", 0.0), chunk("c", "extra", 0.0)]
+    state = {"corpus": corpus_v1, "fingerprint": 1}
+    dense = FakeDense([])
+    hybrid = HybridRetriever(dense, pool=3, rrf_k=10, refresh_interval_seconds=0)  # type: ignore[arg-type]
+    hybrid._load_corpus = lambda: _corpus(state["corpus"])  # type: ignore[method-assign]
+
+    async def fake_fingerprint() -> int:
+        return int(state["fingerprint"])
+
+    hybrid._fingerprint_now = fake_fingerprint  # type: ignore[method-assign]
+    await hybrid.retrieve("malloc", limit=1)
+    assert hybrid._bm25 is not None and len(hybrid._corpus) == 1
+
+    state["corpus"] = corpus_v2
+    state["fingerprint"] = 2
+    await hybrid.retrieve("printf", limit=1)
+    assert [c.chunk_id for c in hybrid._corpus] == ["b", "c"]

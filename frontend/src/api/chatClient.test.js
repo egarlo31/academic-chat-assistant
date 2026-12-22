@@ -129,3 +129,13 @@ describe('chatClient', () => {
     expect(result.citations).toEqual(citations);
   });
 });
+
+describe('chatClient unavailable', () => {
+  it('con 503 muestra mensaje comprensible sin detalle interno', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => reply(503, { detail: 'El servicio de chat no está disponible.' }))
+    );
+    await expect(askAssistant('¿Qué es malloc?')).rejects.toThrow(/no está disponible/);
+  });
+});

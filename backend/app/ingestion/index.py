@@ -96,6 +96,7 @@ class PostgresVectorIndex:
         self._pipeline_version = pipeline_version
         self._index_version: Optional[str] = None
         self._vector_store: Optional[PGVector] = None
+        self._lock_connection = None  # conexión retenida con el advisory lock (REM-079)
 
     # --- propiedades ---------------------------------------------------
 
@@ -157,9 +158,27 @@ class PostgresVectorIndex:
     def collection_exists(self) -> bool:
         return self.collection_metadata() is not None
 
+    def _acquire_ingest_lock(self) -> None:
+        """Bloqueo exclusivo de ingesta por colección (advisory lock de sesión)."""
+        if self._lock_connection is not None:
+            return
+        connection = self._engine.connect()
+        acquired = connection.execute(
+            text("SELECT pg_try_advisory_lock(hashtext(:name))"),
+            {"name": f"ingest:{self._collection_name}"},
+        ).scalar_one()
+        if not acquired:
+            connection.close()
+            raise IndexCompatibilityError(
+                f"Ya hay una ingesta en curso para la colección {self._collection_name!r} "
+                "(bloqueo REM-079); espera a que termine o revisa los procesos."
+            )
+        self._lock_connection = connection
+
     def ensure_ready(self, manifest: IndexManifest) -> None:
         """Valida la colección o adopta una recién creada y vacía."""
 
+        self._acquire_ingest_lock()
         expected = manifest.collection_metadata()
         store = self._ensure_store(expected)
         existing = self.collection_metadata()
@@ -290,5 +309,16 @@ class PostgresVectorIndex:
         )
 
     def close(self) -> None:
+        if self._lock_connection is not None:
+            try:
+                self._lock_connection.execute(
+                    text("SELECT pg_advisory_unlock(hashtext(:name))"),
+                    {"name": f"ingest:{self._collection_name}"},
+                )
+            except Exception:  # cerrar la conexión libera el lock igualmente
+                logger.debug("No se pudo desbloquear la ingesta al cerrar.", exc_info=True)
+            finally:
+                self._lock_connection.close()
+                self._lock_connection = None
         if self._owns_engine:
             self._engine.dispose()

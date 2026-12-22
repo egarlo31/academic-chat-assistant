@@ -68,6 +68,9 @@ services:
       POSTGRES_PORT: "5432"
       HF_HOME: /cache/huggingface
       EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-huggingface}
+      LLM_PROVIDER: ${LLM_PROVIDER:-groq}
+      LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-http://llm:8080}
+      C_DIAGNOSTICS_URL: ${C_DIAGNOSTICS_URL:-}
     volumes:
       - hf-cache:/cache/huggingface
     depends_on:
@@ -98,7 +101,52 @@ services:
           cpus: "0.5"
           memory: 256M
 
+  # Diagnóstico C aislado (opcional): gcc -fsyntax-only, sin acceso a la
+  # base de datos ni a secretos, FS de solo lectura salvo /tmp efímero.
+  diagnostics:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.diag
+    profiles: ["diagnostics"]
+    ports:
+      - "127.0.0.1:8090:8090"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  # LLM local opcional (llama.cpp + GGUF, CPU): activar con
+  #   docker compose --profile local-llm up -d llm backend
+  # y LLM_PROVIDER=local en .env. Sin fallback a Groq.
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    profiles: ["local-llm"]
+    command: ["-hf", "unsloth/Qwen2.5-Coder-3B-Instruct-GGUF:Q4_K_M", "--host", "0.0.0.0", "--port", "8080", "-c", "4096", "--threads", "4"]
+    volumes:
+      - llm-cache:/root/.cache
+    ports:
+      - "127.0.0.1:8091:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:8080/health || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 6G
+
 volumes:
   pgdata:
   app-data:
   hf-cache:
+  llm-cache:
