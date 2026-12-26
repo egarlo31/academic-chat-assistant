@@ -89,3 +89,20 @@ de generación A/B/C y medir calidad de respuesta y citación con el LLM real;
 (3) ampliar corpus/chunking para cerrar la brecha de Recall@5 — aceptando que el
 techo actual del pool lo impide sin cambios de corpus. Commits/push quedan pendientes
 de autorización expresa (restricción vigente durante todo el trabajo).
+
+---
+
+## Addendum de estabilización (2026-12-21)
+
+**Veredicto: CONDITIONAL PASS** (se conserva; no procede PASS pleno).
+
+Mejoras verificadas en esta pasada (detalle en `docs/architecture/ARCHITECTURE_REVIEW.md` y `docs/TEST_MATRIX.md`):
+
+- Validador de citas ya no altera código C (regresiones + propiedades).
+- Ingesta incremental real: segunda pasada sin cambios = 0 upserts (0,225 s frente a 341 s) y advisory lock contra ingestas concurrentes (REM-078/079 VERIFIED).
+- Proveedores LLM desacoplados: Groq (defecto), local llama.cpp y fake determinista, sin fallback; readiness distingue degradado sin llamadas facturables.
+- Servicio aislado de diagnóstico C (gcc `-fsyntax-only`) integrado opcionalmente y etiquetado como verificado.
+- BM25 con refresco por fingerprint; benchmark del tutor de C (106 casos, 24 categorías) con validación determinista; LLM local ejecutado en subconjunto (13/20, 65 %).
+- 188 tests backend + 54 frontend en verde; cobertura medida (backend líneas 82,0 % / ramas 69,6 %; frontend líneas 91,5 %) todavía por debajo de los objetivos 85/80 del backend.
+
+Pendiente para PASS pleno: (1) REM-072, generación real con Groq (sin clave ni presupuesto; el local es funcional pero su evaluación completa y la validación humana del benchmark están pendientes); (2) objetivos de calidad de retrieval (REM-075) y resto de limitaciones ya documentadas; (3) cerrar la distancia de cobertura del backend. La deuda restante está en `docs/project/TECHNICAL_DEBT.md`.

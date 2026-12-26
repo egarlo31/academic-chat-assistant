@@ -13,8 +13,9 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.application.chat_service import ChatService
 from app.config.settings import install_log_redaction, settings
+from app.diagnostics.client import build_diagnostics_client
 from app.llm.exceptions import LLMConfigurationError
-from app.llm.providers.groq import GroqProvider
+from app.llm.factory import build_llm_provider
 from app.rag.hybrid import HybridRetriever
 from app.rag.retriever import PostgresRetriever
 from app.routes.chat import router as chat_router
@@ -78,12 +79,33 @@ async def lifespan(app: FastAPI):
     retriever = None
 
     try:
-        provider = GroqProvider()
+        try:
+            provider = build_llm_provider()
+        except LLMConfigurationError as e:
+            # Proveedor no configurado (p. ej. groq sin clave): la generación
+            # no está disponible, pero el proceso arranca en modo degradado:
+            # /health responde, /ready devuelve 503 y el chat devuelve 503.
+            # Sin fallback automático a otros proveedores.
+            logger.warning(
+                "Proveedor LLM (%s) no disponible: generación deshabilitada (modo degradado). %s",
+                settings.llm_provider,
+                e,
+            )
+            provider = None
         retriever = HybridRetriever(PostgresRetriever())
-        app.state.chat_service = ChatService(provider, retriever)
-        logger.info("ChatService, GroqProvider e HybridRetriever inicializados correctamente.")
+        if provider is not None:
+            app.state.chat_service = ChatService(
+                provider, retriever, diagnostics=build_diagnostics_client(settings.c_diagnostics_url)
+            )
+            logger.info(
+                "ChatService inicializado (proveedor LLM: %s).", settings.llm_provider
+            )
+        else:
+            logger.warning(
+                "Servicio en modo degradado: chat no disponible hasta configurar el proveedor LLM."
+            )
         yield
-    except (LLMConfigurationError, ValueError) as e:
+    except ValueError as e:
         logger.critical("Error fatal de configuración (sin secretos): %s", e)
         raise RuntimeError(
             "No se puede iniciar el servidor sin configuración válida; revise el registro."
@@ -92,7 +114,7 @@ async def lifespan(app: FastAPI):
         if provider is not None:
             try:
                 await provider.close()
-                logger.info("Cliente de Groq cerrado.")
+                logger.info("Cliente del proveedor LLM cerrado.")
             except Exception:
                 logger.exception("Error al cerrar el cliente de Groq.")
 

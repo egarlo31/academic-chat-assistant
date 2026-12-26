@@ -49,8 +49,8 @@ def test_arranque_con_dependencia_caida_devuelve_503(monkeypatch):
     monkeypatch.setattr(settings, "postgres_password", SecretStr("dummy_password"))
 
     with (
-        patch("main.GroqProvider") as mock_provider_cls,
-        patch("app.rag.retriever.OllamaEmbeddings"),
+        patch("main.build_llm_provider") as mock_provider_cls,
+        patch("app.rag.retriever.build_embedding_provider"),
         patch("app.rag.retriever.create_async_engine"),
         patch("app.rag.retriever.PGVector"),
         patch(

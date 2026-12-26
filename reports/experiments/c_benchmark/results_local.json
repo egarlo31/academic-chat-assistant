@@ -1,0 +1,248 @@
+{
+  "provider": "local",
+  "cases_evaluated": 20,
+  "passed": 13,
+  "pass_rate": 0.65,
+  "duration_s": 166.9,
+  "by_category": {
+    "sintaxis": {
+      "passed": 4,
+      "total": 5
+    },
+    "tipos": {
+      "passed": 4,
+      "total": 5
+    },
+    "operadores": {
+      "passed": 3,
+      "total": 5
+    },
+    "condicionales": {
+      "passed": 2,
+      "total": 5
+    }
+  },
+  "results": [
+    {
+      "id": "CT-001",
+      "category": "sintaxis",
+      "difficulty": "basic",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 3100.7,
+      "answer_preview": "El programa que proporcionaste tiene un error de sintaxis. El programa debe terminar con un punto y coma (`;`) después de la declaración de retorno. Aquí está el programa corregido: ```c int main(void"
+    },
+    {
+      "id": "CT-002",
+      "category": "sintaxis",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 7998.9,
+      "answer_preview": "El programa que proporcionaste tiene varios errores que lo hacen fallar. Aquí están los detalles: 1. **Falta el paréntesis de apertura de la función `main`:** La función `main` debe tener un paréntesi"
+    },
+    {
+      "id": "CT-003",
+      "category": "sintaxis",
+      "difficulty": "basic",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 7372.5,
+      "answer_preview": "El programa proporcionado es correcto. Aquí hay una breve explicación de su funcionamiento: 1. **Inclución de la biblioteca `stdio.h`:** - Esta biblioteca es necesaria para usar la función `puts()`, q"
+    },
+    {
+      "id": "CT-004",
+      "category": "sintaxis",
+      "difficulty": "intermediate",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 5937.8,
+      "answer_preview": "El error 'expected declaration or statement at end of input' se produce cuando el compilador espera encontrar una declaración o una instrucción, pero no la encuentra al final del archivo. En tu código"
+    },
+    {
+      "id": "CT-005",
+      "category": "sintaxis",
+      "difficulty": "intermediate",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 5425.2,
+      "answer_preview": "No, la declaración de variables tras las sentencias en C99/C11 no está bien. En C, las declaraciones de variables deben preceder a la ejecución de cualquier código que dependa de ellas. La declaración"
+    },
+    {
+      "id": "CT-006",
+      "category": "tipos",
+      "difficulty": "basic",
+      "passed": true,
+      "concept_groups_ok": 2,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 5948.7,
+      "answer_preview": "En C, el valor de `sizeof(int)` depende del sistema en el que se compile el programa. Generalmente, `sizeof(int)` es 4 bytes en sistemas de 32 bits y 8 bytes en sistemas de 64 bits. Esto se debe a que"
+    },
+    {
+      "id": "CT-007",
+      "category": "tipos",
+      "difficulty": "basic",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 3281.3,
+      "answer_preview": "El código proporcionado imprime el tamaño en bytes de un tipo de dato `char` en la mayoría de plataformas. En C, `sizeof(char)` devuelve el tamaño en bytes de un tipo de dato `char`. En la mayoría de "
+    },
+    {
+      "id": "CT-008",
+      "category": "tipos",
+      "difficulty": "intermediate",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 10825.9,
+      "answer_preview": "El resultado de `1/2` en C es `0` debido a cómo se manejan las divisiones enteras en el lenguaje. En C, cuando se divide un número entero por otro número entero, el resultado se trunca, lo que signifi"
+    },
+    {
+      "id": "CT-009",
+      "category": "tipos",
+      "difficulty": "intermediate",
+      "passed": true,
+      "concept_groups_ok": 2,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 21082.2,
+      "answer_preview": "Al comparar un `int` con un `unsigned` en C, puede surgir un problema debido a la forma en que los tipos de datos se manejan en términos de signo. Aquí hay algunos puntos clave a considerar: 1. **Rang"
+    },
+    {
+      "id": "CT-010",
+      "category": "tipos",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 6808.1,
+      "answer_preview": "El estándar C garantiza que el tamaño mínimo de un tipo de datos integral (`int`) sea de 16 bits. Esto significa que el tipo `int` debe ser al menos de 16 bits en cualquier implementación de C. Sin em"
+    },
+    {
+      "id": "CT-011",
+      "category": "operadores",
+      "difficulty": "basic",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 3512.2,
+      "answer_preview": "El operador `%` en C se utiliza para calcular el resto de una división. En el ejemplo proporcionado, `10 % 3` se evalúa como sigue: 1. Se realiza la división entera de 10 entre 3, lo que da un cocient"
+    },
+    {
+      "id": "CT-012",
+      "category": "operadores",
+      "difficulty": "basic",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 11403.2,
+      "answer_preview": "En C, las expresiones `x++` y `++x` son similares en su comportamiento, pero hay algunas diferencias clave que deben entenderse: 1. **Operador Postfijo (`x++`)**: - **Operación**: Primero se realiza l"
+    },
+    {
+      "id": "CT-013",
+      "category": "operadores",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 3359.9,
+      "answer_preview": "Si a es 0, entonces a && b se evalúa como 0 && b. En C, el operador && (y lógico) devuelve 1 (true) solo si ambos operandos son 1 (true). Si uno de los operandos es 0 (false), el resultado de la expre"
+    },
+    {
+      "id": "CT-014",
+      "category": "operadores",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 9957.8,
+      "answer_preview": "El código que proporcionaste tiene un error en la línea `i = i++;`. Este error se debe a la precedencia y la asociatividad de los operadores en C. En C, el operador `++` tiene una precedencia más alta"
+    },
+    {
+      "id": "CT-015",
+      "category": "operadores",
+      "difficulty": "advanced",
+      "passed": true,
+      "concept_groups_ok": 2,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 9344.3,
+      "answer_preview": "Para acceder a los bits 2 y 3 de un registro en C, se utiliza el operador de desplazamiento a la izquierda (<<) junto con una máscara de bits. Supongamos que tienes un registro de 8 bits y deseas acce"
+    },
+    {
+      "id": "CT-016",
+      "category": "condicionales",
+      "difficulty": "basic",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 10056.3,
+      "answer_preview": "El código que proporcionaste imprime \"b\". Aquí está la explicación detallada: 1. El programa comienza con la inclusión del archivo de cabecera `stdio.h`, que contiene las funciones de entrada y salida"
+    },
+    {
+      "id": "CT-017",
+      "category": "condicionales",
+      "difficulty": "basic",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 6943.9,
+      "answer_preview": "El error clásico de llaves en el código proporcionado es que las llaves que encierran el bloque del `if` no están correctamente cerradas. Esto puede causar un comportamiento inesperado o un error de c"
+    },
+    {
+      "id": "CT-018",
+      "category": "condicionales",
+      "difficulty": "intermediate",
+      "passed": true,
+      "concept_groups_ok": 1,
+      "concept_groups_total": 1,
+      "forbidden_hits": [],
+      "latency_ms": 7793.4,
+      "answer_preview": "En el código proporcionado, el comportamiento del `switch` sin el uso de `break` es el siguiente: 1. La variable `x` se inicializa con el valor `1`. 2. El `switch` se evalúa con el valor de `x`, que e"
+    },
+    {
+      "id": "CT-019",
+      "category": "condicionales",
+      "difficulty": "intermediate",
+      "passed": false,
+      "concept_groups_ok": 2,
+      "concept_groups_total": 3,
+      "forbidden_hits": [],
+      "latency_ms": 14420.0,
+      "answer_preview": "El código proporcionado tiene varios errores que deben corregirse para que funcione correctamente. Aquí te explico los problemas y cómo corregirlos: 1. **Operador de asignación vs. operador de compara"
+    },
+    {
+      "id": "CT-020",
+      "category": "condicionales",
+      "difficulty": "advanced",
+      "passed": false,
+      "concept_groups_ok": 0,
+      "concept_groups_total": 2,
+      "forbidden_hits": [],
+      "latency_ms": 12324.2,
+      "answer_preview": "El \"else ambiguo\" (dangling else) ocurre cuando un `else` se asocia con el `if` más cercano en el árbol de control de flujo, en lugar del `if` que está más cercano en el bloque actual. Esto puede llev"
+    }
+  ],
+  "note": "Validación humana pendiente en todos los casos; puntuación determinista por conceptos, sin juez LLM."
+}

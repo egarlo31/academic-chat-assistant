@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,8 +21,40 @@ jobs:
         run: uv run python scripts/fetch_demo_corpus.py --force --ipv4
       - name: Lint (Ruff)
         run: uv run ruff check .
-      - name: Tests unitarios herméticos
-        run: uv run pytest -q
+      - name: Tests unitarios/contrato/regresión con cobertura
+        run: uv run pytest -q --cov=backend/app --cov-branch --cov-report=json:reports/coverage-backend.json --cov-report=term
+      - name: Benchmark C (validación del dataset)
+        run: uv run python evaluation/runners/c_benchmark.py --validate-only
+      - name: Auditoría Python (pip-audit)
+        run: uv run pip-audit -r requirements.txt
+      - name: Subir cobertura backend
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-backend
+          path: reports/coverage-backend.json
+          if-no-files-found: ignore
+
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: rag_test_contract
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rag_test_contract"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_POSTGRES_URL: postgresql+psycopg://postgres:testpassword@127.0.0.1:5432/rag_test_contract
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - name: Instalar dependencias fijadas
+        run: uv sync --frozen
+      - name: Integración PG aislada (ingesta idempotente + lock)
+        run: uv run pytest -q -m integration backend/tests/integration/test_ingest_pg_contract.py
 
   frontend:
     runs-on: ubuntu-latest
@@ -38,18 +71,25 @@ jobs:
       - name: Lint (ESLint)
         working-directory: frontend
         run: npm run lint
-      - name: Tests (Vitest)
+      - name: Tests (Vitest) con cobertura
         working-directory: frontend
-        run: npm run test:run
+        run: npx vitest run --coverage
       - name: Build
         working-directory: frontend
         run: npm run build
+      - name: Auditoría npm
+        working-directory: frontend
+        run: npm audit
 
   docker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validar configuración Compose
+        run: docker compose config --quiet
       - name: Build backend
         run: docker build -f backend/Dockerfile .
       - name: Build frontend
         run: docker build -f frontend/Dockerfile .
+      - name: Build diagnostics (perfil)
+        run: docker build -f backend/Dockerfile.diag .

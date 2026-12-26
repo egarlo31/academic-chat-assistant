@@ -36,17 +36,27 @@ certifi==2026.11.20
 charset-normalizer==3.5.3
     # via requests
 click==8.5.1
-    # via uvicorn
+    # via
+    #   huggingface-hub
+    #   uvicorn
+colorama==0.4.6 ; sys_platform == 'win32'
+    # via tqdm
 distro==1.9.0
     # via
     #   groq
     #   langsmith
 fastapi==0.168.3
     # via academic-chat-assistant
+filelock==4.7.0
+    # via huggingface-hub
+flatbuffers==26.12.11
+    # via onnxruntime
 frozenlist==1.8.0
     # via
     #   aiohttp
     #   aiosignal
+fsspec==2026.9.0
+    # via huggingface-hub
 greenlet==3.5.6
     # via sqlalchemy
 groq==1.7.0
@@ -56,6 +66,8 @@ h11==0.16.0
     #   httpcore
     #   httpcore2
     #   uvicorn
+hf-xet==1.8.2 ; platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'
+    # via huggingface-hub
 httpcore==1.0.9
     # via httpx
 httpcore2==2.18.1 ; sys_platform != 'emscripten'
@@ -71,9 +83,15 @@ httpx==0.29.0
 httpx-sse==0.4.3
     # via langchain-community
 httpx2==2.18.1
-    # via langsmith
+    # via
+    #   huggingface-hub
+    #   langsmith
 httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
     # via httpx2
+huggingface-hub==2.8.0
+    # via
+    #   academic-chat-assistant
+    #   tokenizers
 idna==3.22
     # via
     #   anyio
@@ -145,19 +163,25 @@ multidict==7.3.0
     #   yarl
 numpy==2.5.5
     # via
+    #   academic-chat-assistant
     #   langchain-community
     #   langchain-postgres
+    #   onnxruntime
     #   pgvector
 ollama==0.6.5
     # via langchain-ollama
+onnxruntime==1.32.0
+    # via academic-chat-assistant
 opentelemetry-api==1.46.2
     # via fastapi
 ormsgpack==1.13.1
     # via langgraph-checkpoint
 packaging==26.4
     # via
+    #   huggingface-hub
     #   langchain-core
     #   langsmith
+    #   onnxruntime
 pgvector==0.3.6
     # via
     #   academic-chat-assistant
@@ -166,6 +190,8 @@ propcache==0.5.4
     # via
     #   aiohttp
     #   yarl
+protobuf==7.37.1
+    # via onnxruntime
 psycopg==3.3.10
     # via
     #   academic-chat-assistant
@@ -201,6 +227,7 @@ python-dotenv==1.2.4
     #   uvicorn
 pyyaml==6.0.5
     # via
+    #   huggingface-hub
     #   langchain-classic
     #   langchain-community
     #   langchain-core
@@ -231,6 +258,10 @@ tenacity==9.2.1
     # via
     #   langchain-community
     #   langchain-core
+tokenizers==0.23.3
+    # via academic-chat-assistant
+tqdm==4.70.2
+    # via huggingface-hub
 truststore==0.10.5 ; sys_platform != 'emscripten'
     # via
     #   httpcore2
@@ -244,6 +275,7 @@ typing-extensions==4.16.0
     #   fastapi
     #   groq
     #   httpx2
+    #   huggingface-hub
     #   langchain-core
     #   langchain-protocol
     #   langsmith
